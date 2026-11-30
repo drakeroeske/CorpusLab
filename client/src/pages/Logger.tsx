@@ -2,7 +2,9 @@ import { MuscleName } from "@/components/Term";
 import type { Muscle } from "@/lib/types";
 import { Info, Term } from "@/components/Term";
 import { useEffect, useMemo, useRef, useState, type TouchEvent as RTouchEvent } from "react";
-import { AlertTriangle, ArrowDown, ArrowUp, Check, ChevronDown, ChevronLeft, ChevronRight, Disc, Flame, Link2, List as ListIcon, Plus, Repeat, Timer, Unlink, X } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowUp, Check, ChevronDown, ChevronLeft, ChevronRight, Disc, Flame, History, Link2, List as ListIcon, Plus, Repeat, StickyNote, Timer, Unlink, X } from "lucide-react";
+import { ExerciseHistorySheet } from "@/components/ExerciseHistory";
+import { primeAudio, restAlert } from "@/lib/restAlert";
 import { useStore } from "@/lib/store";
 import { useUI } from "@/App";
 import { useAuth } from "@/lib/auth";
@@ -82,6 +84,17 @@ function FocusExercise({ log, idx, rx, pe, fatigue, isFirstCompound, nextName, o
   const [reps, setReps] = useState<number>(last?.reps ?? rx.repGoal);
   const [rir, setRir] = useState<number | null>(null);
   const [quality, setQuality] = useState<number | null>(null);
+  const [note, setNote] = useState("");
+  const [noteOpen, setNoteOpen] = useState(false);
+  const [histOpen, setHistOpen] = useState(false);
+  // Notes you left on this exercise last time, so "elbow felt tight" is in front of you before the first set.
+  const lastNotes = useMemo(() => {
+    const prev = [...state.sessions].filter((s) => s.end && s.id !== state.activeSession?.id).sort((a, b) => b.start - a.start)
+      .find((s) => s.exercises.some((l) => l.exId === log.exId && l.sets.some((x) => x.note)));
+    if (!prev) return null;
+    const sets = prev.exercises.filter((l) => l.exId === log.exId).flatMap((l) => l.sets);
+    return { date: prev.date, notes: sets.map((x, i) => ({ n: i + 1, note: x.note })).filter((x): x is { n: number; note: string } => !!x.note) };
+  }, [state.sessions, log.exId]); // eslint-disable-line react-hooks/exhaustive-deps
   const [more, setMore] = useState(false);
   const [sheet, setSheet] = useState<"warm" | "plates" | "sub" | null>(null);
   const [kind, setKind] = useState<SetKind | null>(null);
@@ -100,16 +113,17 @@ function FocusExercise({ log, idx, rx, pe, fatigue, isFirstCompound, nextName, o
   const updLog = (fn: (l: ExerciseLog) => ExerciseLog) => set((s) => s.activeSession ? { ...s, activeSession: { ...s.activeSession, exercises: s.activeSession.exercises.map((l, i) => (i === idx ? fn(l) : l)) } } : s);
 
   const logSet = () => {
+    primeAudio();
     const rest = pe.restSec ?? restDefault(ex, state.restDefaults);
     set((s) => s.activeSession ? {
       ...s,
       activeSession: {
         ...s.activeSession, restEnd: Date.now() + rest * 1000, restTotal: rest,
-        exercises: s.activeSession.exercises.map((l, i) => (i === idx ? { ...l, sets: [...l.sets, normalizeSet({ weight: w, reps, rir, quality, kind, parts, ts: Date.now() })] } : l)),
+        exercises: s.activeSession.exercises.map((l, i) => (i === idx ? { ...l, sets: [...l.sets, normalizeSet({ weight: w, reps, rir, quality, kind, parts, note, ts: Date.now() })] } : l)),
       },
     } : s);
     if (navigator.vibrate) try { navigator.vibrate(15); } catch { /* noop */ }
-    setRir(null); setQuality(null); setKind(null); setParts([]);
+    setRir(null); setQuality(null); setKind(null); setParts([]); setNote(""); setNoteOpen(false);
     const isTop = log.sets.length === 0;
     onLogged();
     if (isTop && !supersetWith) ui.toast(reps >= pe.repMax ? (quality != null && quality <= 2 ? "Top of range but a grind — same weight next time, make it clean" : `Top of range — next time +${fmtW(jumpFor(pe, w))} ${u}`) : reps >= pe.repMin ? "In range — aim +1 rep next time" : "Below range — holding weight");
@@ -118,7 +132,9 @@ function FocusExercise({ log, idx, rx, pe, fatigue, isFirstCompound, nextName, o
   return (
     <section className="card" data-testid={`card-exercise-${idx}`}>
       <div className="flex items-start justify-between gap-3">
-        <h2 className="text-[22px] font-bold leading-tight min0" data-testid={`text-exercise-name-${idx}`}>{ex.name}</h2>
+        <button className="text-left min0" onClick={() => setHistOpen(true)} aria-label={`${ex.name}: see history`} data-testid={`button-exercise-history-${idx}`}>
+          <h2 className="text-[22px] font-bold leading-tight" data-testid={`text-exercise-name-${idx}`}>{ex.name} <History size={16} className="inline muted" style={{ verticalAlign: "1px" }} /></h2>
+        </button>
         {done ? <span className="chip chip-signal shrink-0"><Check size={12} /> Done</span> : <span className="chip shrink-0" data-testid={`text-set-count-${idx}`}>Set {log.sets.length + 1} of {rx.sets}</span>}
       </div>
       {subbed && <div className="text-[13px] muted mt-0.5">Swapped in for {EX[log.originalExId].name}</div>}
@@ -136,6 +152,11 @@ function FocusExercise({ log, idx, rx, pe, fatigue, isFirstCompound, nextName, o
         <button className="btn btn-sm btn-outline" onClick={onSuperset} data-testid={`button-superset-${idx}`}><Link2 size={14} /> Superset</button>
       </div>
 
+      {lastNotes && log.sets.length === 0 && (
+        <p className="note mt-3 text-[13px]" data-testid={`text-last-notes-${idx}`}>
+          Last time ({fmtDate(lastNotes.date, { month: "short", day: "numeric" })}): {lastNotes.notes.map((x) => `set ${x.n}: “${x.note}”`).join(" · ")}
+        </p>
+      )}
       {log.sets.length > 0 && (
         <div className="mt-3">
           {log.sets.map((st, i) => <SetRow key={i} set={st} n={i + 1} exId={log.exId} onEdit={() => setEditSet(i)} testId={`row-set-${idx}-${i}`} />)}
@@ -144,7 +165,9 @@ function FocusExercise({ log, idx, rx, pe, fatigue, isFirstCompound, nextName, o
       )}
 
       <div className="grid grid-cols-2 gap-3 mt-4">
-        <div className="field"><span className="label">Weight ({u})</span><Stepper value={w} step={inc} unit={u} onChange={setW} testId={`stepper-weight-${idx}`} /></div>
+        <div className="field"><span className="label">Weight ({u})</span><Stepper value={w} step={inc} unit={u} onChange={setW} testId={`stepper-weight-${idx}`} />
+          {["barbell", "smith"].includes(ex.equipment) && w > profile.barWeight && <button className="mono text-[11px] muted text-left mt-1" onClick={() => setSheet("plates")} data-testid={`text-plates-inline-${idx}`}>{plateLine(w, profile.barWeight, u)}</button>}
+        </div>
         {timed
           ? <div className="field"><span className="label">Time · aim for {fmtReps(log.exId, rx.repGoal)}</span><Stepper value={reps} step={5} min={0} max={900} unit="s" decimals={0} onChange={setReps} testId={`stepper-reps-${idx}`} /></div>
           : <div className="field"><span className="label">Reps · aim for {rx.repGoal}</span><Stepper value={reps} step={1} min={0} max={100} unit="reps" decimals={0} onChange={setReps} testId={`stepper-reps-${idx}`} /></div>}
@@ -168,6 +191,14 @@ function FocusExercise({ log, idx, rx, pe, fatigue, isFirstCompound, nextName, o
           <p className="text-[13px] muted" data-testid={`text-why-${idx}`}>{rx.why}</p>
           {hot.length > 0 && <p className="text-[13px] muted flex items-center flex-wrap" data-testid={`badge-fatigue-${idx}`}><Flame size={13} className="mr-1" /> {MUSCLE_LABEL[hot[0]]} is still {fatigue[hot[0]]}% fatigued <Info k="fatigue" size={13} /></p>}
         </div>
+      )}
+
+      {noteOpen || note ? (
+        <label className="field mt-3"><span className="label">Note for this set</span>
+          <input className="input" maxLength={280} value={note} autoFocus={noteOpen && !note} placeholder="e.g. paused reps, elbow felt tight, belt on" onChange={(e) => setNote(e.target.value)} data-testid={`input-set-note-${idx}`} />
+        </label>
+      ) : (
+        <button className="btn btn-sm btn-ghost mt-1" style={{ paddingLeft: 0 }} onClick={() => setNoteOpen(true)} data-testid={`button-add-note-${idx}`}><StickyNote size={14} /> Add a note to this set</button>
       )}
 
       <button className={`btn btn-lg btn-block mt-3 ${done ? "btn-outline" : "btn-primary"}`} onClick={logSet} data-testid={`button-log-set-${idx}`}>
@@ -195,6 +226,7 @@ function FocusExercise({ log, idx, rx, pe, fatigue, isFirstCompound, nextName, o
           onDelete={() => { updLog((l) => ({ ...l, sets: l.sets.filter((_, j) => j !== editSet) })); ui.toast("Set deleted"); }}
           onClose={() => setEditSet(null)} />
       )}
+      {histOpen && <ExerciseHistorySheet exId={log.exId} onClose={() => setHistOpen(false)} />}
       {sheet === "plates" && <PlatesSheet initial={w || target} onClose={() => setSheet(null)} />}
       {sheet === "sub" && (
         <Sheet title="Equipment busy?" onClose={() => setSheet(null)} testId="sheet-substitute">
@@ -270,6 +302,27 @@ function PlatesSheet({ initial, onClose }: { initial: number; onClose: () => voi
       <div className="card mt-3"><PlateViz total={v} bar={bar} units={profile.units} /></div>
     </Sheet>
   );
+}
+
+/** "a side: 45 + 25 + 2.5" for the weight on the stepper. */
+function plateLine(total: number, bar: number, units: "lb" | "kg") {
+  const { plates, remainder } = platesPerSide(total, bar, units);
+  return `a side: ${plates.length ? plates.map(fmtW).join(" + ") : "empty bar"}${remainder ? ` (+${fmtW(remainder)} won't load)` : ""}`;
+}
+
+/** Fires the rest alert when the timer hits zero, from any tab (mounted app-wide). */
+export function RestAlertWatcher() {
+  const { state, profile } = useStore();
+  const end = state.activeSession?.restEnd ?? null;
+  const mode = profile.restAlert ?? "both";
+  useEffect(() => {
+    if (!end || mode === "off") return;
+    const ms = end - Date.now();
+    if (ms < -2000) return; // already over when we got here (e.g. reopening the app later)
+    const id = setTimeout(() => void restAlert(mode), Math.max(0, ms));
+    return () => clearTimeout(id);
+  }, [end, mode]);
+  return null;
 }
 
 function RestBar({ session }: { session: Session }) {

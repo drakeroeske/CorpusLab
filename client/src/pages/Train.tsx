@@ -363,9 +363,10 @@ export function History() {
               <div style={{ padding: "0 14px 12px" }}>
                 {s.warmup && <p className="text-xs muted mb-1" data-testid={`text-history-warmup-${s.id}`}>{s.warmup.status === "done" ? `Warm-up: ${warmupSummary(s.warmup.items)}` : "Warm-up skipped"}</p>}
                 {s.exercises.map((l, i) => (
-                  <div key={i} className="rowline" style={{ alignItems: "flex-start" }}>
+                  <div key={i} className="rowline" style={{ alignItems: "flex-start", flexWrap: "wrap" }}>
                     <span className="text-[13px] min0">{EX[l.exId].name}</span>
                     <span className="mono text-xs text-right muted">{l.sets.map((x) => fmtSet(x, "×", l.exId)).join("  ")}</span>
+                    {l.sets.some((x) => x.note) && <span className="text-xs muted w-full" data-testid={`text-history-notes-${s.id}-${i}`}>{l.sets.map((x, k) => (x.note ? `Set ${k + 1}: “${x.note}”` : null)).filter(Boolean).join(" · ")}</span>}
                   </div>
                 ))}
                 {s.coachNote && <p className="text-xs blue mt-2">Coach: {s.coachNote}</p>}
