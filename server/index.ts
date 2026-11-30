@@ -17,7 +17,7 @@ export { log };
 
   // Serves both the API and the client. Defaults to 5000 if PORT isn't set.
   const port = parseInt(process.env.PORT || "5000", 10);
-  httpServer.listen({ port, host: "0.0.0.0", reusePort: true }, () => {
+  httpServer.listen({ port, host: "0.0.0.0", reusePort: process.platform !== "win32" }, () => {
     log(`serving on port ${port}`);
   });
 })();

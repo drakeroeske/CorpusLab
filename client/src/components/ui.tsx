@@ -1,14 +1,35 @@
 import { useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
+import type * as React from "react";
 import { Minus, Plus, X } from "lucide-react";
 import { BRAND_BLACK, BRAND_PINK, WORDMARK_LETTERS, WORDMARK_SQUARE, WORDMARK_VIEWBOX } from "@/lib/brand";
 
 // Sheets can stack (e.g. the exercise picker opens the New exercise form). Count them so page scrolling
 // only unlocks when the last one closes, no matter which order they unmount in.
 let openSheets = 0;
+const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 export function Sheet({ title, onClose, children, full, right, testId }: { title: ReactNode; onClose: () => void; children: ReactNode; full?: boolean; right?: ReactNode; testId?: string }) {
-  const closeRef = useRef(onClose); closeRef.current = onClose;
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const [closing, setClosing] = useState(false);
+  const [entering, setEntering] = useState(true);
+  // Mount off-screen, then drop the class after a frame so the transform transition runs.
+  useEffect(() => { const id = requestAnimationFrame(() => requestAnimationFrame(() => setEntering(false))); return () => cancelAnimationFrame(id); }, []);
+  const closingRef = useRef(false);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  // Play the exit (slide down + backdrop fade), then unmount via the parent's onClose.
+  const close = () => {
+    if (closingRef.current) return;
+    closingRef.current = true;
+    setClosing(true);
+    const el = sheetRef.current;
+    if (el) { el.style.transform = ""; }
+    if (overlayRef.current) overlayRef.current.style.backgroundColor = "";
+    window.setTimeout(() => onCloseRef.current(), reducedMotion() ? 200 : 260);
+  };
   useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === "Escape" && closeRef.current();
+    const k = (e: KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("keydown", k);
     openSheets++;
     document.body.style.overflow = "hidden";
@@ -17,14 +38,44 @@ export function Sheet({ title, onClose, children, full, right, testId }: { title
       openSheets = Math.max(0, openSheets - 1);
       if (openSheets === 0) document.body.style.overflow = "";
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Drag the header down to dismiss: tracks the finger 1:1, rubber-bands upward, and flings shut on velocity.
+  const drag = useRef<{ y: number; t: number; dy: number } | null>(null);
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (full || closingRef.current || (e.target as HTMLElement).closest("button, a, input, select, textarea")) return;
+    drag.current = { y: e.clientY, t: performance.now(), dy: 0 };
+    try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
+    sheetRef.current?.classList.add("dragging");
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const d = drag.current, el = sheetRef.current;
+    if (!d || !el) return;
+    const raw = e.clientY - d.y;
+    const dy = raw >= 0 ? raw : -Math.sqrt(-raw) * 3; // rising friction past the top
+    d.dy = raw;
+    el.style.transform = `translateY(${dy}px)`;
+    const p = Math.max(0, Math.min(1, raw / el.offsetHeight));
+    if (overlayRef.current) overlayRef.current.style.backgroundColor = `rgba(17,17,17,${0.4 * (1 - p)})`;
+  };
+  const onPointerUp = () => {
+    const d = drag.current, el = sheetRef.current;
+    drag.current = null;
+    if (!d || !el) return;
+    el.classList.remove("dragging");
+    const v = d.dy / Math.max(1, performance.now() - d.t);
+    if (d.dy > el.offsetHeight * 0.3 || (d.dy > 10 && v > 0.11)) close();
+    else { el.style.transform = ""; if (overlayRef.current) overlayRef.current.style.backgroundColor = ""; }
+  };
+
   return (
-    <div className="overlay" onClick={onClose} role="dialog" aria-modal="true" data-testid={testId}>
-      <div className={`sheet ${full ? "full" : ""}`} onClick={(e) => e.stopPropagation()}>
-        <div className="sheet-head">
+    <div ref={overlayRef} className={`overlay ${entering ? "entering" : ""} ${closing ? "closing" : ""}`} onClick={close} role="dialog" aria-modal="true" data-testid={testId}>
+      <div ref={sheetRef} className={`sheet ${full ? "full" : ""} ${entering ? "entering" : ""} ${closing ? "closing" : ""}`} onClick={(e) => e.stopPropagation()}>
+        <div className="sheet-head" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
           <h3>{title}</h3>
           {right}
-          <button className="icon-btn" onClick={onClose} aria-label="Close" data-testid="button-close-sheet"><X size={18} /></button>
+          <button className="icon-btn" onClick={close} aria-label="Close" data-testid="button-close-sheet"><X size={18} /></button>
         </div>
         {children}
       </div>
@@ -94,7 +145,7 @@ export function Ring({ value, max, size = 92, stroke = 7, color = "currentColor"
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="currentColor" strokeWidth={1} strokeDasharray="2 3" />
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="butt"
-          strokeDasharray={over ? `3 3` : `${c * pct} ${c}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} style={{ transition: "stroke-dasharray .5s" }} />
+          strokeDasharray={over ? `3 3` : `${c * pct} ${c}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} style={{ transition: "stroke-dasharray 600ms cubic-bezier(0.23, 1, 0.32, 1)" }} />
         {over && <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="currentColor" strokeWidth={stroke} strokeDasharray={`${c} ${c}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} opacity="0.35" />}
       </svg>
       <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>{children}</div>
@@ -108,8 +159,10 @@ export function Bar({ pct, color, over, tone }: { pct: number; color?: string; o
 }
 
 export function Toast({ msg }: { msg: string | null }) {
-  if (!msg) return null;
-  return <div className="toast" role="status" data-testid="toast">{msg}</div>;
+  // Keep the last message on screen while it fades out, instead of unmounting mid-frame.
+  const [last, setLast] = useState(msg);
+  useEffect(() => { if (msg) setLast(msg); }, [msg]);
+  return <div className="toast" role="status" aria-live="polite" data-open={msg ? "true" : "false"} data-testid={msg ? "toast" : undefined}>{msg ?? last}</div>;
 }
 
 export function useToast() {
