@@ -64,7 +64,7 @@ export function ProgramLibrary({ onImport, onUsed }: { onImport: () => void; onU
                 <div className="font-semibold text-sm truncate">{sp.name}</div>
                 <div className="mono text-[11px]">{sp.program.days.length} days · {sp.program.days.reduce((a, d) => a + d.exercises.length, 0)} exercises · {shortDate(new Date(sp.savedAt).toISOString().slice(0, 10))}{sp.source !== "mine" && ` · from ${sp.from ?? sp.source}`}</div>
               </div>
-              <button className="btn btn-sm btn-primary" onClick={() => load(sp)} data-testid={`button-load-saved-${sp.id}`}>Use</button>
+              <button className="btn btn-sm btn-outline" onClick={() => load(sp)} data-testid={`button-load-saved-${sp.id}`}>Use</button>
               <button className="icon-btn" aria-label="Edit" onClick={() => setEditing(sp.id)} data-testid={`button-edit-saved-${sp.id}`}><Pencil size={15} /></button>
               <button className="icon-btn" aria-label="Share" onClick={() => doShare(sp.program, sp.name)} data-testid={`button-share-saved-${sp.id}`}><Share2 size={15} /></button>
               <button className="icon-btn" aria-label="Delete" onClick={() => { if (window.confirm(`Delete "${sp.name}" from My programs?`)) set((s) => ({ ...s, savedPrograms: (s.savedPrograms ?? []).filter((x) => x.id !== sp.id) })); }} data-testid={`button-delete-saved-${sp.id}`}><Trash2 size={15} /></button>

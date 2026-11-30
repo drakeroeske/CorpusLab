@@ -70,6 +70,10 @@ export default function Today() {
     ui.setTab("train");
   };
 
+  // One main action at a time: check in first (unless a workout is already running), then the workout takes over.
+  const checkinFirst = !t.checkin && !state.activeSession;
+  const workoutBtn = checkinFirst ? "btn-outline" : "btn-primary";
+
   const dateLine = fmtDate(t.today, { weekday: "long", month: "short", day: "numeric" });
 
   return (
@@ -95,7 +99,7 @@ export default function Today() {
             </div>
           </div>
           {!t.checkin ? (
-            <button className="btn btn-primary btn-block mt-4" onClick={() => ui.open("checkin")} data-testid="button-open-checkin">Check in</button>
+            <button className={`btn ${checkinFirst ? "btn-primary" : "btn-outline"} btn-block mt-4`} onClick={() => ui.open("checkin")} data-testid="button-open-checkin">Check in</button>
           ) : (
             <div className="flex gap-2 mt-3">
               {r.score != null && (
@@ -153,7 +157,7 @@ export default function Today() {
         {!state.program ? (
           <section className="card" data-testid="card-no-program">
             <p className="text-sm">No program yet.</p>
-            <button className="btn btn-primary btn-block mt-3" onClick={() => { ui.setSub("train", "program"); ui.setTab("train"); }} data-testid="button-setup-program">Set up a program</button>
+            <button className={`btn ${workoutBtn} btn-block mt-3`} onClick={() => { ui.setSub("train", "program"); ui.setTab("train"); }} data-testid="button-setup-program">Set up a program</button>
             <button className="btn btn-ghost btn-block mt-1" onClick={() => setStartOpen(true)} data-testid="button-start-empty-today">Or start an empty workout</button>
           </section>
         ) : doneSum && t.doneToday ? (
@@ -169,7 +173,7 @@ export default function Today() {
           <section className="card" data-testid="card-empty-day">
             <div className="font-bold text-[17px]">{day.name}</div>
             <p className="text-sm muted mt-1">No exercises yet. Add them once and every {day.name} after that is planned for you.</p>
-            <button className="btn btn-primary btn-lg btn-block mt-3" onClick={() => { ui.setSub("train", "program"); ui.setTab("train"); }} data-testid="button-add-exercises-day">Add exercises to {day.name}</button>
+            <button className={`btn ${workoutBtn} btn-lg btn-block mt-3`} onClick={() => { ui.setSub("train", "program"); ui.setTab("train"); }} data-testid="button-add-exercises-day">Add exercises to {day.name}</button>
             <button className="btn btn-sm btn-ghost btn-block mt-1" onClick={() => setStartOpen(true)} data-testid="button-start-empty-day">Or start an empty workout</button>
           </section>
         ) : day ? (
@@ -204,7 +208,7 @@ export default function Today() {
                 </tbody>
               </table>
             )}
-            <button className="btn btn-primary btn-lg btn-block mt-3" onClick={start} data-testid="button-start-workout">{state.activeSession ? "Resume workout" : "Start workout"}</button>
+            <button className={`btn ${workoutBtn} btn-lg btn-block mt-3`} onClick={start} data-testid="button-start-workout">{state.activeSession ? "Resume workout" : "Start workout"}</button>
             {!state.activeSession && <button className="btn btn-sm btn-ghost btn-block mt-1" onClick={() => setStartOpen(true)} data-testid="button-start-different-today">Start a different workout</button>}
           </section>
         ) : (

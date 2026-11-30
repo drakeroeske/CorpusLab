@@ -232,7 +232,7 @@ export function Experiments() {
       <p className="text-sm muted mb-3">Test one variable at a time: 2-week baseline, then 4 weeks tracking it daily. Corpus compares readiness, strength rate, and body weight between the two windows.</p>
       {active.map((e) => <ExperimentCard key={e.id} exp={e} onReport={() => setReport(e)} />)}
       {active.length === 0 && <Empty>No experiment running.</Empty>}
-      <button className="btn btn-primary btn-block mt-3" onClick={() => setNewOpen(true)} data-testid="button-new-experiment"><FlaskConical size={16} /> Start new experiment</button>
+      <button className="btn btn-outline btn-block mt-3" onClick={() => setNewOpen(true)} data-testid="button-new-experiment"><FlaskConical size={16} /> Start new experiment</button>
       {done.length > 0 && (
         <>
           <div className="section-title"><h2>Past experiments</h2></div>
@@ -290,7 +290,7 @@ function ExperimentCard({ exp, onReport }: { exp: Experiment; onReport: () => vo
       <div className="flex gap-2 mt-3">
         <button className="btn btn-sm flex-1" onClick={onReport} data-testid="button-exp-report">{ph.phase === "done" ? "Final report" : "Interim report"}</button>
         {ph.phase === "done"
-          ? <button className="btn btn-sm btn-primary flex-1" onClick={() => set((s) => ({ ...s, experiments: s.experiments.map((e) => (e.id === exp.id ? { ...e, status: "complete" } : e)) }))}>Mark complete</button>
+          ? <button className="btn btn-sm btn-outline flex-1" onClick={() => set((s) => ({ ...s, experiments: s.experiments.map((e) => (e.id === exp.id ? { ...e, status: "complete" } : e)) }))}>Mark complete</button>
           : <button className="btn btn-sm btn-ghost" onClick={() => set((s) => ({ ...s, experiments: s.experiments.map((e) => (e.id === exp.id ? { ...e, status: "abandoned" } : e)) }))} data-testid="button-exp-stop">Stop</button>}
       </div>
     </div>

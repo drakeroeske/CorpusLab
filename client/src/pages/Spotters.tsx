@@ -14,6 +14,7 @@ import SpottersLive from "@/pages/SpottersLive";
 import { PostCard } from "@/components/PostCard";
 import { EngineHeader, StreakCells, Tag } from "@/components/riso";
 import { Sectioned } from "@/components/Sections";
+import { ShareLastWorkoutButton } from "@/components/FeedShare";
 
 
 export default function Spotters() {
@@ -79,12 +80,14 @@ function Feed() {
     setCard({ lift: EX[best.exId].name, weight: best.weight, reps: best.reps, e1rm: Math.round(best.e1rm), units: profile.units, why: prWhyStat(state, sess.date, targets.protein), name: profile.name, date: sess.date });
   };
 
-  if (!posts.length) return <Empty>No posts yet. Finish a workout and it auto-posts here; add Spotters from Find.</Empty>;
+  const sharedIds = new Set(state.feed.map((p) => p.sessionId).filter((x): x is string => !!x));
+  if (!posts.length) return <div className="stack"><ShareLastWorkoutButton sharedIds={sharedIds} /><Empty>No posts yet. Finish a workout and it auto-posts here; add Spotters from Find.</Empty></div>;
   // PR card numbers count PR posts oldest → newest
   const prNos = new Map<string, number>();
   [...posts].reverse().filter((p) => p.prs.length).forEach((p, i) => prNos.set(p.id, i + 1));
   return (
     <div className="stack" data-testid="view-feed">
+      <ShareLastWorkoutButton sharedIds={sharedIds} />
       {posts.map((p) => {
         const n = name(p.author);
         return (
@@ -161,7 +164,7 @@ function Crews() {
           </div>
         );
       })}
-      <button className="btn btn-primary btn-block" onClick={() => setCreate(true)} data-testid="button-create-crew"><Plus size={16} /> Create crew</button>
+      <button className="btn btn-outline btn-block" onClick={() => setCreate(true)} data-testid="button-create-crew"><Plus size={16} /> Create crew</button>
       {create && (
         <Sheet title="New crew" onClose={() => setCreate(false)} testId="sheet-create-crew">
           <input className="input" placeholder="Crew name" value={cname} onChange={(e) => setCname(e.target.value)} data-testid="input-crew-name" />

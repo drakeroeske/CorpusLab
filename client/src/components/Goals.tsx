@@ -95,7 +95,7 @@ export function GoalsView() {
       <p className="text-sm muted mb-3">Set a number to aim for. Corpus tracks it from your check-ins, workouts and meals, and tells you when you'll likely get there.</p>
       {active.length === 0 && <Empty>No goals yet. Add one: a bodyweight, a lift, or a weekly habit.</Empty>}
       {active.map((g) => <GoalCard key={g.id} goal={g} onEdit={() => setEditing(g)} />)}
-      <button className="btn btn-primary btn-block mt-3" onClick={() => setEditing("new")} data-testid="button-new-goal"><Plus size={16} /> New goal</button>
+      <button className="btn btn-outline btn-block mt-3" onClick={() => setEditing("new")} data-testid="button-new-goal"><Plus size={16} /> New goal</button>
       {done.length > 0 && (
         <>
           <div className="section-title"><h2>Reached</h2><span className="label">{done.length}</span></div>

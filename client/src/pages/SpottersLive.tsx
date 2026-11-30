@@ -8,6 +8,7 @@ import { inviteLink } from "@/lib/invite";
 import { PostCard } from "@/components/PostCard";
 import { EngineHeader } from "@/components/riso";
 import { Sectioned } from "@/components/Sections";
+import { ShareLastWorkoutButton } from "@/components/FeedShare";
 import { useStore } from "@/lib/store";
 import { useUI } from "@/App";
 import { api } from "@/lib/api";
@@ -129,11 +130,12 @@ function Feed({ goFriends }: { goFriends: () => void }) {
         <span className="label">Feed · pull down to refresh</span>
         <button className="btn btn-sm" onClick={() => { reload(); setHeld(null); }} aria-label="Refresh feed" data-testid="button-feed-refresh"><RefreshCw size={14} /> Refresh</button>
       </div>
+      <ShareLastWorkoutButton sharedIds={new Set(posts.filter((p) => p.mine && p.body.sessionId).map((p) => p.body.sessionId!))} onShared={reload} />
       {!me?.shareFeed && <p className="text-xs orange">Your workouts aren't being shared. Turn on "Share workouts" in Profile to post them.</p>}
       {posts.length === 0 && (
         <>
           <Empty>No posts yet. Finished workouts, runs, classes and reached goals post here automatically. Add friends to see theirs.</Empty>
-          <button className="btn btn-primary btn-block" onClick={goFriends} data-testid="button-feed-add-friends"><UserPlus size={16} /> Add friends</button>
+          <button className="btn btn-outline btn-block" onClick={goFriends} data-testid="button-feed-add-friends"><UserPlus size={16} /> Add friends</button>
         </>
       )}
       {posts.map((p) => {
@@ -226,7 +228,7 @@ function Crews({ goFriends }: { goFriends: () => void }) {
       })}
       {me?.isDemo
         ? <p className="text-xs faint">Sample accounts can't make crews. Create your own account to try it.</p>
-        : <button className="btn btn-primary btn-block" onClick={() => { setCreate(true); setCname(""); setPicked([]); }} data-testid="button-create-crew">Create crew</button>}
+        : <button className="btn btn-outline btn-block" onClick={() => { setCreate(true); setCname(""); setPicked([]); }} data-testid="button-create-crew">Create crew</button>}
 
       {(create || addTo) && (
         <Sheet title={addTo ? `Add to ${addTo.name}` : "New crew"} onClose={() => { setCreate(false); setAddTo(null); }} testId="sheet-create-crew">
@@ -455,13 +457,13 @@ function Gym() {
           </>
         ) : home ? (
           <>
-            <button className="btn btn-primary btn-lg btn-block" disabled={busy} onClick={() => checkInAt(home)} data-testid="button-gym-checkin"><MapPin size={16} /> I'm at {home.name}</button>
+            <button className="btn btn-outline btn-lg btn-block" disabled={busy} onClick={() => checkInAt(home)} data-testid="button-gym-checkin"><MapPin size={16} /> I'm at {home.name}</button>
             <button className="btn btn-ghost btn-block mt-2" onClick={() => setPicker("checkin")} data-testid="button-gym-elsewhere">Somewhere else</button>
           </>
         ) : (
           <>
             <p className="text-sm muted mb-3">Find your gym on the map, check in, and see who else from Corpus trains there.</p>
-            <button className="btn btn-primary btn-lg btn-block" onClick={() => setPicker("checkin")} data-testid="button-gym-find"><Search size={16} /> Find your gym</button>
+            <button className="btn btn-outline btn-lg btn-block" onClick={() => setPicker("checkin")} data-testid="button-gym-find"><Search size={16} /> Find your gym</button>
           </>
         )}
       </div>
