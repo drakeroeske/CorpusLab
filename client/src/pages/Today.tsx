@@ -9,7 +9,7 @@ import { WeekOverviewCard } from "@/components/WeekOverview";
 import { calTargetToday, newSession, prescriptionsFor, rebalanceNote, sessionSummary, useToday } from "@/lib/derived";
 import { StartWorkoutSheet } from "@/components/StartWorkout";
 import { TodayGoals } from "@/components/Goals";
-import { addDays, dayForDate, fmtDate, fmtW, proteinByDate, caloriesByDate, isCutting, rotationPosition } from "@/lib/engine";
+import { addDays, dayForDate, fmtW, parseKey, proteinByDate, caloriesByDate, isCutting, rotationPosition } from "@/lib/engine";
 import { EX, MUSCLE_LABEL, isTimed, newId } from "@/lib/exercises";
 import { Bar } from "@/components/ui";
 import { EngineHeader, Tag } from "@/components/riso";
@@ -74,13 +74,15 @@ export default function Today() {
   const checkinFirst = !t.checkin && !state.activeSession;
   const workoutBtn = checkinFirst ? "btn-outline" : "btn-primary";
 
-  const dateLine = fmtDate(t.today, { weekday: "long", month: "short", day: "numeric" });
+  // Header date, e.g. "MON 30 NOV", from the same local date the check-in uses. Fixed English names so the format never varies by locale.
+  const d = parseKey(t.today);
+  const headerDate = `${["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"][d.getDay()]} ${d.getDate()} ${["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"][d.getMonth()]}`;
 
   return (
     <div>
-      <EngineHeader title="Today" testId="header-today"
+      <EngineHeader title={headerDate} testId="header-today"
         right={<><InboxButton /><button className="btn btn-sm btn-outline" onClick={() => ui.open("coach")} data-testid="button-open-coach">Coach</button></>}
-        sub={<span className="muted" data-testid="text-phase">{dateLine}{state.program ? ` · Week ${t.phase.week}` : ""}</span>} />
+        sub={state.program ? <span className="muted" data-testid="text-phase">Week {t.phase.week}</span> : undefined} />
       <div className="screen">
         <YearPlanNote />
 
