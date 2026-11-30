@@ -193,6 +193,8 @@ export interface CheckIn {
   steps?: number | null;
   notes?: string;
   experimentDone?: boolean | null;
+  /** The user tapped "Skip check-in": no inputs, readiness is assumed to be SKIP_READINESS. */
+  skipped?: boolean;
 }
 
 export interface Meal {

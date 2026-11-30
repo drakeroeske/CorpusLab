@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { READINESS_BANDS, loadScore, normalizeScore, readinessAriaLabel, readinessBand, trainingLoadInputs, type LoadSession } from "./readiness";
-import { computeReadiness, readinessEffect } from "./engine";
+import { computeReadiness, readinessEffect, skippedCheckIn, SKIP_READINESS } from "./engine";
 
 describe("normalizeScore", () => {
   it("passes whole numbers in range through", () => {
@@ -145,5 +145,15 @@ describe("computeReadiness with training load", () => {
   });
   it("has no score without a check-in", () => {
     expect(computeReadiness(undefined, 60, [], 1).score).toBeNull();
+  });
+});
+
+describe("skipped check-in", () => {
+  it("assumes a readiness of 70, which holds weights", () => {
+    const r = computeReadiness(skippedCheckIn("2026-11-30"), 60, ["chest"], 0.2);
+    expect(SKIP_READINESS).toBe(70);
+    expect(r.score).toBe(70);
+    expect(r.effect).toBe("hold");
+    expect(r.parts).toEqual([]);
   });
 });
