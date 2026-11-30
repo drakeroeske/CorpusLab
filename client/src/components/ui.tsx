@@ -196,7 +196,7 @@ export function LineChart({ series, height = 150, xLabels, yFmt = (v: number) =>
       {ticks.map((t, i) => (
         <g key={i}>
           <line x1={L} x2={W - Rr} y1={ys(t)} y2={ys(t)} stroke="var(--ink)" strokeWidth="1" strokeDasharray="3 3" opacity="0.35" vectorEffect="non-scaling-stroke" />
-          <text x={L - 6} y={ys(t) + 3} textAnchor="end" fontSize="9" fill="var(--ink)" fontFamily="Inter" fontWeight="700">{yFmt(t)}</text>
+          <text x={L - 6} y={ys(t) + 3} textAnchor="end" fontSize="9" fill="var(--ink)" style={{ fontFamily: "var(--font-mono)", fontVariantNumeric: "tabular-nums" }} fontWeight="700">{yFmt(t)}</text>
         </g>
       ))}
       {band && <rect x={L} width={W - L - Rr} y={ys(band.y1)} height={Math.max(0, ys(band.y0) - ys(band.y1))} fill="var(--ink)" opacity="0.08" />}
@@ -214,10 +214,10 @@ export function LineChart({ series, height = 150, xLabels, yFmt = (v: number) =>
       {markers?.map((m, i) => (
         <g key={i}>
           <rect x={xs(m.x) - 4} y={ys(m.y) - 4} width="8" height="8" fill="var(--signal)" stroke="var(--ink)" strokeWidth="1.5" />
-          {m.label && <text x={xs(m.x) - 6} y={ys(m.y) - 8} textAnchor="end" fontSize="9" fill="var(--ink)" fontFamily="Inter" fontWeight="700">{m.label}</text>}
+          {m.label && <text x={xs(m.x) - 6} y={ys(m.y) - 8} textAnchor="end" fontSize="9" fill="var(--ink)" style={{ fontFamily: "var(--font-mono)", fontVariantNumeric: "tabular-nums" }} fontWeight="700">{m.label}</text>}
         </g>
       ))}
-      {xLabels?.map((l, i) => <text key={i} x={xs(l.x)} y={H - 4} textAnchor={i === 0 ? "start" : i === xLabels.length - 1 ? "end" : "middle"} fontSize="9" fill="var(--ink)" fontFamily="Inter" fontWeight="700">{l.label}</text>)}
+      {xLabels?.map((l, i) => <text key={i} x={xs(l.x)} y={H - 4} textAnchor={i === 0 ? "start" : i === xLabels.length - 1 ? "end" : "middle"} fontSize="9" fill="var(--ink)" style={{ fontFamily: "var(--font-mono)", fontVariantNumeric: "tabular-nums" }} fontWeight="700">{l.label}</text>)}
     </svg>
   );
 }

@@ -2,29 +2,51 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ---------- fonts (self-hosted, variable) ----------
+   Pear Sans is subset to Latin (Basic, Latin-1, Latin Extended-A, punctuation, symbols) so Portuguese accents work. */
+@font-face {
+  font-family: "Pear Sans";
+  src: url("./assets/fonts/PearSans-VF.woff2") format("woff2-variations"), url("./assets/fonts/PearSans-VF.woff2") format("woff2");
+  font-weight: 100 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("./assets/fonts/Geist-VF.woff2") format("woff2-variations"), url("./assets/fonts/Geist-VF.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("./assets/fonts/GeistMono-VF.woff2") format("woff2-variations"), url("./assets/fonts/GeistMono-VF.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ---------- Corpus design system ----------
    Pink ink (#E94191, from the Corpus logo) on bone. No white anywhere: bone (--page) for the page,
    darker bone (--bone-dark) for cards and inputs.
-   Type: titles in Archivo Black, ALL CAPS (.display, page/section/sheet titles).
-   Words (sentences, buttons, labels, typed text) in Space Grotesk (--font-sans), logo black.
-   Interface numbers in bold Inter (--font-mono, .mono / .num / .num-big), tabular figures.
+   Type (three tokens):
+   --font-display  Pear Sans: h1/h2, page/section/sheet titles and big stat numbers (.num-big, .big-num, .stat .v).
+                   Weights 500 and 700 only, never below 20px, letter-spacing -0.01em.
+   --font-body     Geist: sentences, buttons, labels, nav, typed text. Weights 400/500/600 only.
+   --font-mono     Geist Mono, tabular figures: sets, reps, weights, timers, numeric columns (.mono / .num, number inputs).
    Highlights (alerts, PRs, the active exercise) are darker bone with a pink edge, not a pink fill.
-   `.surface-lab` (black ink on paper, Anton) is kept for printed-style reports. */
+   `.surface-lab` (black ink on paper) is kept for printed-style reports. */
 .surface-lab {
   --ink: #111111;
   --ink-deep: #000000;
   --page: #ECE8DF;
-  --display: "Anton", Impact, "Arial Narrow", sans-serif;
   --display-lh: 0.95;
-  --display-ls: 0;
 }
 :root, .surface-riso {
   --ink: #E94191;
   --ink-deep: #B8236A;
   --page: #ECE8DF;
-  --display: "Archivo Black", "Arial Black", sans-serif;
   --display-lh: 1.05;
-  --display-ls: -0.02em;
 }
 /* Legacy token names map onto the surface so every screen follows the sub-style. */
 :root, .surface-lab, .surface-riso {
@@ -58,9 +80,11 @@
   --orange-dim: transparent;
   --blue: var(--ink);
   --blue-dim: transparent;
-  /* Legacy names: --font-sans is the text face (Space Grotesk), --font-mono the number face (Inter). */
-  --font-sans: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Typography tokens. */
+  --font-display: "Pear Sans", "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --display-ls: -0.01em;
   --radius: 12px;
   /* Squircle radii. Nested corners follow inner = outer − padding (floored at 8px so they still read as rounded). */
   --r-outer: 20px;              /* cards, alerts, tab bar */
@@ -98,7 +122,7 @@
 @supports (corner-shape: squircle) { * { corner-shape: squircle; } }
 html, body { background: var(--page); color: var(--fg); }
 body {
-  font-family: var(--font-sans);
+  font-family: var(--font-body);
   font-size: 15px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -114,16 +138,20 @@ input::placeholder, textarea::placeholder { color: var(--fg); opacity: 0.45; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 /* ---------- type ---------- */
-.display { color: var(--ink); font-family: var(--display); font-weight: 400; line-height: var(--display-lh); letter-spacing: var(--display-ls); text-transform: uppercase; }
-.mono, .num { font-family: var(--font-mono); font-weight: 700; font-feature-settings: "tnum" 1; }
-/* Big hero numbers (readiness, a lift's weight): bold Inter in pink. */
-.num-big { color: var(--ink); font-family: var(--font-mono); font-weight: 700; font-feature-settings: "tnum" 1; letter-spacing: -0.03em; line-height: 0.95; }
-.label { font-family: var(--font-sans); font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
+.display { color: var(--ink); font-family: var(--font-display); font-weight: 700; line-height: var(--display-lh); letter-spacing: var(--display-ls); text-transform: uppercase; }
+.mono, .num { font-family: var(--font-mono); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* Headings and screen titles: Pear Sans 700. Bare headings get the 20px floor; classes set bigger sizes. */
+h1, h2 { font-family: var(--font-display); font-weight: 700; letter-spacing: var(--display-ls); font-size: 20px; }
+.pagehead h1, .topbar h1, .section-title h2, .sheet-head h3, .checkin-title { font-weight: 700; }
+/* Big hero numbers (readiness, a lift's weight): Pear Sans in pink. */
+.num-big { color: var(--ink); font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: var(--display-ls); line-height: 0.95; }
+.label { font-family: var(--font-body); font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
 .muted { color: var(--muted); }
 .faint { color: var(--faint); }
 .lime, .orange, .blue { color: var(--ink); }
 .font-semibold { font-weight: 600; }
-.font-bold { font-weight: 700; }
+/* Body text tops out at 600 (Geist 400/500/600); "bold" in body copy means semibold. */
+.font-bold, b, strong { font-weight: 600; }
 
 /* ---------- shell ---------- */
 .app {
@@ -140,7 +168,7 @@ input::placeholder, textarea::placeholder { color: var(--fg); opacity: 0.45; }
 .pagehead h1.xlong { font-size: clamp(22px, 6.5vw, 28px); white-space: normal; }
 .pagehead h1 small { font-size: 0.5em; }
 .topbar { position: relative; padding: calc(10px + env(safe-area-inset-top)) 16px 10px; display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--line); background: var(--page); }
-.topbar h1 { font-family: var(--display); font-size: 28px; line-height: 1; text-transform: uppercase; }
+.topbar h1 { font-family: var(--font-display); font-size: 28px; line-height: 1; text-transform: uppercase; }
 
 .tabbar {
   position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
@@ -151,9 +179,9 @@ input::placeholder, textarea::placeholder { color: var(--fg); opacity: 0.45; }
 }
 .tabbar button {
   display: flex; align-items: center; justify-content: center; min-height: 44px;
-  font-family: var(--font-sans); font-size: 13px; font-weight: 500; color: var(--faint);
+  font-family: var(--font-body); font-size: 13px; font-weight: 500; color: var(--faint);
 }
-.tabbar button[aria-current="page"] { color: var(--ink); font-weight: 700; }
+.tabbar button[aria-current="page"] { color: var(--ink); font-weight: 600; }
 .tabbar button { transition: color var(--dur-press) var(--ease-out); }
 .tabbar button > span { display: inline-block; transition: transform var(--dur-press) var(--ease-out); }
 .tabbar button:active > span { transform: scale(0.94); }
@@ -175,7 +203,7 @@ input::placeholder, textarea::placeholder { color: var(--fg); opacity: 0.45; }
 .rowline { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); min-height: 44px; }
 .rowline:first-child { border-top: 0; }
 .section-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 8px; margin: 36px 0 12px; }
-.section-title h2 { font-family: var(--display); font-size: 20px; line-height: 1; letter-spacing: var(--display-ls); text-transform: uppercase; color: var(--ink); }
+.section-title h2 { font-family: var(--font-display); font-size: 20px; line-height: 1; letter-spacing: var(--display-ls); text-transform: uppercase; color: var(--ink); }
 .section-title > :not(h2) { flex-shrink: 0; }
 
 /* Alert card: soft pink fill, thin ink frame. (.hatch kept as a no-op for old markup.) */
@@ -187,7 +215,7 @@ input::placeholder, textarea::placeholder { color: var(--fg); opacity: 0.45; }
 /* Tags */
 .chip {
   display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px;
-  border: 1px solid var(--line); font-family: var(--font-sans); font-size: 12px; font-weight: 600; color: var(--fg); white-space: nowrap;
+  border: 1px solid var(--line); font-family: var(--font-body); font-size: 12px; font-weight: 600; color: var(--fg); white-space: nowrap;
 }
 .chip-lime, .chip-orange, .chip-blue { color: var(--ink); }
 .chip-signal { background: var(--ink); border-color: transparent; color: var(--page); }
@@ -196,7 +224,7 @@ input::placeholder, textarea::placeholder { color: var(--fg); opacity: 0.45; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 44px; padding: 0 16px; border: 1px solid var(--ink); background: transparent; color: var(--ink);
-  font-family: var(--font-sans); font-weight: 600; font-size: 14px;
+  font-family: var(--font-body); font-weight: 600; font-size: 14px;
   user-select: none; white-space: nowrap;
   transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-press) var(--ease-out);
 }
@@ -220,7 +248,7 @@ input::placeholder, textarea::placeholder { color: var(--fg); opacity: 0.45; }
 
 /* ---------- segmented & subtabs ---------- */
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--line-strong); background: var(--page); }
-.seg button { min-height: 42px; font-family: var(--font-sans); font-size: 14px; font-weight: 500; color: var(--fg); padding: 0 6px; border-left: 1px solid var(--line); }
+.seg button { min-height: 42px; font-family: var(--font-body); font-size: 14px; font-weight: 500; color: var(--fg); padding: 0 6px; border-left: 1px solid var(--line); }
 .seg button:first-child { border-left: 0; }
 .seg button, .subtabs button { transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out); }
 .subtabs button { transition: transform var(--dur-press) var(--ease-out), background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out); }
@@ -229,16 +257,16 @@ input::placeholder, textarea::placeholder { color: var(--fg); opacity: 0.45; }
 
 .subtabs { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 12px; scrollbar-width: none; background: var(--page); }
 .subtabs::-webkit-scrollbar { display: none; }
-.subtabs button { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); font-family: var(--font-sans); font-size: 14px; font-weight: 500; color: var(--fg); white-space: nowrap; flex-shrink: 0; }
+.subtabs button { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); font-family: var(--font-body); font-size: 14px; font-weight: 500; color: var(--fg); white-space: nowrap; flex-shrink: 0; }
 .subtabs button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--page); font-weight: 600; }
 .subtabs button:not([aria-pressed="true"]) { background: transparent; }
 
 /* ---------- inputs ---------- */
 .field { display: flex; flex-direction: column; gap: 6px; }
-.input, .select, .textarea { min-height: 44px; width: 100%; padding: 0 12px; border: 1px solid var(--line-strong); background-color: var(--bone-dark); color: var(--fg); font-family: var(--font-sans); }
+.input, .select, .textarea { min-height: 44px; width: 100%; padding: 0 12px; border: 1px solid var(--line-strong); background-color: var(--bone-dark); color: var(--fg); font-family: var(--font-body); }
 .input.mono { font-family: var(--font-mono); }
-/* Number boxes (weight, reps, age, targets…) type in bold Inter like every other number. */
-input[inputmode="decimal"], input[inputmode="numeric"], input[type="number"] { font-family: var(--font-mono); font-weight: 700; font-feature-settings: "tnum" 1; }
+/* Number boxes (weight, reps, age, targets…) type in Geist Mono like every other number. */
+input[inputmode="decimal"], input[inputmode="numeric"], input[type="number"] { font-family: var(--font-mono); font-weight: 700; font-variant-numeric: tabular-nums; }
 .textarea { padding: 10px 12px; min-height: 72px; resize: vertical; }
 .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 32px; }
@@ -255,14 +283,17 @@ input[inputmode="decimal"], input[inputmode="numeric"], input[type="number"] { f
 .stepper button:active { background: var(--tint); }
 .stepper button:active svg { transform: scale(0.85); }
 .stepper input { text-align: center; min-height: 44px; font-family: var(--font-mono); font-size: 24px; font-weight: 700; border: 0; width: 100%; min-width: 0; outline: none; line-height: 1; }
-.stepper .unit { font-family: var(--font-sans); font-size: 11px; font-weight: 600; color: var(--muted); }
+.stepper .unit { font-family: var(--font-body); font-size: 11px; font-weight: 600; color: var(--muted); }
 
 /* ---------- data ---------- */
-.big-num { color: var(--ink); font-family: var(--font-mono); font-weight: 700; font-feature-settings: "tnum" 1; letter-spacing: -0.03em; line-height: 0.95; }
+.big-num { color: var(--ink); font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: var(--display-ls); line-height: 0.95; }
 .stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .stat-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .stat { background: var(--page); padding: 12px; min-width: 0; }
-.stat .v { color: var(--ink); font-family: var(--font-mono); font-weight: 700; font-feature-settings: "tnum" 1; letter-spacing: -0.02em; font-size: 28px; line-height: 1; margin-top: 6px; overflow-wrap: anywhere; }
+.stat .v { color: var(--ink); font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: var(--display-ls); font-size: 28px; line-height: 1; margin-top: 6px; overflow-wrap: anywhere; }
+/* Small parts inside a stat (" / 5", a date) are below Pear Sans' 20px floor, so they drop to mono / body. */
+.stat .v > span { font-family: var(--font-mono); font-weight: 500; letter-spacing: 0; }
+.stat .v.v-sm { font-family: var(--font-body); font-weight: 600; letter-spacing: 0; }
 .stat .s { font-size: 12px; color: var(--muted); margin-top: 4px; }
 
 .bar { height: 8px; background: var(--tint); overflow: hidden; position: relative; }
@@ -276,17 +307,17 @@ input[inputmode="decimal"], input[inputmode="numeric"], input[type="number"] { f
 .tick-grid { background-image: linear-gradient(var(--tint) 1px, transparent 1px), linear-gradient(90deg, var(--tint) 1px, transparent 1px); background-size: 16px 16px; background-position: -1px -1px; }
 
 /* table: light rules, numbers in mono */
-.labtable { width: 100%; border-collapse: collapse; font-family: var(--font-sans); font-size: 14px; }
+.labtable { width: 100%; border-collapse: collapse; font-family: var(--font-body); font-size: 14px; }
 .labtable th { padding: 6px 0; font-size: 12px; font-weight: 600; color: var(--muted); text-align: left; border-bottom: 1px solid var(--line); }
 .labtable td { padding: 10px 0; vertical-align: top; border-top: 1px solid var(--line); }
 .labtable tr:first-child td { border-top: 0; }
-.labtable .r { text-align: right; font-family: var(--font-mono); font-weight: 700; font-feature-settings: "tnum" 1; }
-.labtable th.r { font-family: var(--font-sans); }
+.labtable .r { text-align: right; font-family: var(--font-mono); font-weight: 700; font-variant-numeric: tabular-nums; }
+.labtable th.r { font-family: var(--font-body); }
 .labtable .c { text-align: center; }
 .labtable tr[data-click]:active { background: var(--tint); }
 
-.note { font-family: var(--font-sans); font-size: 14px; line-height: 1.45; color: var(--muted); }
-.fig { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-family: var(--font-sans); font-size: 12px; font-weight: 600; color: var(--muted); }
+.note { font-family: var(--font-body); font-size: 14px; line-height: 1.45; color: var(--muted); }
+.fig { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-family: var(--font-body); font-size: 12px; font-weight: 600; color: var(--muted); }
 
 /* ---------- sheet ---------- */
 .overlay { position: fixed; inset: 0; z-index: 50; background: rgba(17,17,17,.4); display: flex; align-items: flex-end; justify-content: center; transition: background-color 240ms var(--ease-out); }
@@ -309,21 +340,21 @@ input[inputmode="decimal"], input[inputmode="numeric"], input[type="number"] { f
 @keyframes sheet-in { from { transform: translateY(100%); } to { transform: none; } }
 .sheet.full { max-height: 100dvh; height: 100dvh; padding-top: env(safe-area-inset-top); }
 .sheet-head { position: sticky; top: 0; z-index: 2; background: var(--page); margin-left: -16px; margin-right: -16px; padding-left: 16px !important; padding-right: 16px !important; display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
-.sheet-head h3 { font-family: var(--display); font-size: 24px; line-height: 1; letter-spacing: var(--display-ls); text-transform: uppercase; color: var(--ink); flex: 1; min-width: 0; overflow-wrap: normal; }
+.sheet-head h3 { font-family: var(--font-display); font-size: 24px; line-height: 1; letter-spacing: var(--display-ls); text-transform: uppercase; color: var(--ink); flex: 1; min-width: 0; overflow-wrap: normal; }
 @keyframes up { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* Toast: always mounted, toggled with transitions so a new message mid-exit retargets instead of restarting. */
-.toast { position: fixed; left: 0; right: 0; margin: 0 auto; top: calc(env(safe-area-inset-top) + 64px); width: max-content; text-align: center; z-index: 70; background: var(--fg); color: var(--page); font-family: var(--font-sans); font-weight: 600; font-size: 14px; padding: 10px 16px; max-width: 90vw;
+.toast { position: fixed; left: 0; right: 0; margin: 0 auto; top: calc(env(safe-area-inset-top) + 64px); width: max-content; text-align: center; z-index: 70; background: var(--fg); color: var(--page); font-family: var(--font-body); font-weight: 600; font-size: 14px; padding: 10px 16px; max-width: 90vw;
   opacity: 0; transform: translateY(-8px) scale(0.97); pointer-events: none;
   transition: opacity 200ms var(--ease-out), transform 300ms var(--ease-out); }
 .toast[data-open="true"] { opacity: 1; transform: none; }
 
 .rest-bar { position: fixed; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; bottom: calc(var(--tab-h) + 1px + env(safe-area-inset-bottom)); z-index: 29; background: var(--page); border-top: 1px solid var(--line); padding: 8px 12px; display: flex; align-items: center; gap: 8px; }
 
-.avatar { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-sans); font-size: 13px; font-weight: 700; border: 1px solid var(--line-strong); color: var(--ink); flex-shrink: 0; text-transform: uppercase; }
+.avatar { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-body); font-size: 13px; font-weight: 600; border: 1px solid var(--line-strong); color: var(--ink); flex-shrink: 0; text-transform: uppercase; }
 
-.empty { border: 1px dashed var(--line-strong); padding: 20px; text-align: center; color: var(--muted); font-family: var(--font-sans); font-size: 14px; }
+.empty { border: 1px dashed var(--line-strong); padding: 20px; text-align: center; color: var(--muted); font-family: var(--font-body); font-size: 14px; }
 
 .scroll-x { overflow-x: auto; scrollbar-width: none; }
 .scroll-x::-webkit-scrollbar { display: none; }
@@ -334,7 +365,7 @@ input[inputmode="decimal"], input[inputmode="numeric"], input[type="number"] { f
 
 .muscle { cursor: pointer; transition: fill 200ms var(--ease-out); }
 @media (hover: hover) and (pointer: fine) { .muscle:hover { stroke: var(--ink); } }
-pre.chat { white-space: pre-wrap; font-family: var(--font-sans); margin: 0; }
+pre.chat { white-space: pre-wrap; font-family: var(--font-body); margin: 0; }
 
 /* toggle: square switch */
 .toggle { appearance: none; -webkit-appearance: none; width: 48px; height: 26px; background: transparent; border: 1px solid var(--line-strong); position: relative; cursor: pointer; flex-shrink: 0; }
@@ -356,8 +387,8 @@ pre.chat { white-space: pre-wrap; font-family: var(--font-sans); margin: 0; }
 .grain { position: fixed; inset: 0; pointer-events: none; z-index: 80; mix-blend-mode: multiply; }
 
 /* ---------- coach view-as banner ---------- */
-.view-banner { position: sticky; top: 0; z-index: 25; height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 12px 0 16px; background: var(--ink); color: var(--page); font-family: var(--font-sans); font-size: 13px; }
-.view-banner b { font-weight: 700; }
+.view-banner { position: sticky; top: 0; z-index: 25; height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 12px 0 16px; background: var(--ink); color: var(--page); font-family: var(--font-body); font-size: 13px; }
+.view-banner b { font-weight: 600; }
 .view-banner .btn { border-color: var(--page); color: var(--page); }
 
 /* Charts and diagrams (rings, body map) stay pink; lucide UI icons follow the text colour. */
@@ -371,11 +402,11 @@ svg:not(.lucide) { color: var(--ink); }
 .term-i::after { content: ""; position: absolute; inset: -10px; }
 .term-i[aria-expanded="true"] { color: var(--ink); }
 @media (hover: hover) and (pointer: fine) { .term-i:hover { color: var(--ink); } }
-.term-pop { position: fixed; z-index: 90; width: min(300px, calc(100vw - 32px)); background: var(--fg); color: var(--page); padding: 12px 14px; font-family: var(--font-sans); font-size: 14px; font-weight: 400; line-height: 1.45; text-transform: none; letter-spacing: 0; text-align: left; white-space: normal; box-shadow: 0 6px 24px rgba(0,0,0,.18); transform-origin: top center; animation: pop-in var(--dur-pop) var(--ease-out); }
+.term-pop { position: fixed; z-index: 90; width: min(300px, calc(100vw - 32px)); background: var(--fg); color: var(--page); padding: 12px 14px; font-family: var(--font-body); font-size: 14px; font-weight: 400; line-height: 1.45; text-transform: none; letter-spacing: 0; text-align: left; white-space: normal; box-shadow: 0 6px 24px rgba(0,0,0,.18); transform-origin: top center; animation: pop-in var(--dur-pop) var(--ease-out); }
 /* Grows from the ⓘ it belongs to (above or below), not from nowhere. */
 .term-pop[data-up="true"] { transform-origin: bottom center; }
 @keyframes pop-in { from { opacity: 0; scale: 0.96; } to { opacity: 1; scale: 1; } }
-.term-pop b { font-weight: 700; }
+.term-pop b { font-weight: 600; }
 /* A muscle name you can tap for its info bubble: reads as text, dotted underline hints it opens. */
 .muscle-name { position: relative; display: inline; padding: 0; text-align: left; font: inherit; color: inherit; text-decoration: underline dotted; text-decoration-color: var(--muted); text-underline-offset: 3px; cursor: help; }
 .muscle-name::after { content: ""; position: absolute; inset: -10px -4px; }
@@ -403,7 +434,7 @@ svg:not(.lucide) { color: var(--ink); }
 
 /* in-app inbox */
 .stack-tight > * + * { margin-top: 8px; }
-.inbox-badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; background: var(--ink); color: var(--page); border: 1px solid var(--page); border-radius: 9px; font-family: var(--font-sans); font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.inbox-badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; background: var(--ink); color: var(--page); border: 1px solid var(--page); border-radius: 9px; font-family: var(--font-body); font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
 .inbox-item { background: transparent; }
 .inbox-item.unread { background: var(--bone-dark); box-shadow: inset 4px 0 0 var(--ink); }
 .inbox-item:active { background: var(--ink); color: var(--page); }
@@ -411,8 +442,8 @@ svg:not(.lucide) { color: var(--ink); }
 
 /* feed: new posts pill + pull to refresh */
 .new-posts-pill { position: sticky; top: calc(8px + env(safe-area-inset-top)); z-index: 5; display: flex; justify-content: center; }
-.new-posts-pill button { background: var(--ink); color: var(--page); min-height: 40px; padding: 0 16px; font-family: var(--font-sans); font-size: 13px; font-weight: 600; border: 1px solid var(--ink); border-radius: 20px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
-.ptr { height: 0; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; font-family: var(--font-sans); font-size: 12px; font-weight: 600; color: var(--muted); transition: height .15s; }
+.new-posts-pill button { background: var(--ink); color: var(--page); min-height: 40px; padding: 0 16px; font-family: var(--font-body); font-size: 13px; font-weight: 600; border: 1px solid var(--ink); border-radius: 20px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.ptr { height: 0; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; font-family: var(--font-body); font-size: 12px; font-weight: 600; color: var(--muted); transition: height .15s; }
 .ptr.active { height: 36px; }
 
 /* logger: the exercise you're on is marked pink */
@@ -437,7 +468,7 @@ svg:not(.lucide) { color: var(--ink); }
 .msg.mine .msg-meta { text-align: right; }
 .tabbar.tabs-5 { grid-template-columns: repeat(5, 1fr); }
 .tabbar button { position: relative; }
-.tabbar .tab-badge { position: absolute; top: 6px; right: calc(50% - 30px); min-width: 16px; height: 16px; padding: 0 4px; background: var(--ink); color: var(--page); border-radius: 8px; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.tabbar .tab-badge { position: absolute; top: 6px; right: calc(50% - 30px); min-width: 16px; height: 16px; padding: 0 4px; background: var(--ink); color: var(--page); border-radius: 8px; font-size: 10px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
 
 /* ---------- readiness ring (components/ReadinessRing.tsx) ---------- */
 .rr { display: inline-flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0; background: none; border: 0; padding: 0; color: var(--fg); font: inherit; text-align: center; }
@@ -448,12 +479,12 @@ button.rr:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 /* Track is a step darker than whatever surface it sits on (bone or darker-bone card). */
 .rr-track { stroke: color-mix(in srgb, var(--fg) 12%, transparent); }
 .rr-tick { stroke: var(--line-strong); stroke-width: 1.4; }
-.rr-center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--fg); letter-spacing: -0.04em; }
+.rr-center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--fg); letter-spacing: var(--display-ls); }
 .rr-pct { font-size: 0.5em; margin-left: 1px; align-self: center; letter-spacing: 0; }
 .rr-under { display: flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1.15; }
-.rr-label, .rr-tag { font-family: var(--font-sans); font-weight: 700; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--fg); }
+.rr-label, .rr-tag { font-family: var(--font-body); font-weight: 600; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--fg); }
 .rr-tag { color: var(--muted); }
-.rr-note { font-family: var(--font-sans); font-size: 11px; color: var(--muted); }
+.rr-note { font-family: var(--font-body); font-size: 11px; color: var(--muted); }
 /* Sweep in once, from empty to the element's own dash length. */
 @keyframes rr-fill { from { stroke-dasharray: 0 100; } }
 .rr-animate { animation: rr-fill .8s cubic-bezier(.2, .7, .2, 1) both; }
@@ -539,7 +570,7 @@ button.rr:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .display, .pagehead h1, .topbar h1, .section-title h2, .sheet-head h3, .num-big, .big-num, .stat .v, .rr-center { text-shadow: var(--text-depth); }
 
 /* Today: check-in takeover and the readiness hero */
-.checkin-title { font-family: var(--display); font-size: clamp(26px, 8vw, 34px); line-height: 1; letter-spacing: var(--display-ls); text-transform: uppercase; color: var(--ink); text-shadow: var(--text-depth); }
+.checkin-title { font-family: var(--font-display); font-size: clamp(26px, 8vw, 34px); line-height: 1; letter-spacing: var(--display-ls); text-transform: uppercase; color: var(--ink); text-shadow: var(--text-depth); }
 .checkin-page { padding: 18px 16px 14px; animation: today-in var(--dur-sheet, 420ms) var(--ease-out, ease-out) both; }
 .readiness-hero { padding: 24px 16px 12px; animation: today-in var(--dur-sheet, 420ms) var(--ease-out, ease-out) both; }
 .readiness-hero .rr-label, .readiness-hero .rr-tag { font-size: 20px; }

@@ -9,7 +9,7 @@ export const PRIVACY_CONTACT = "colischdaniel@gmail.com";
 function S({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-6">
-      <h2 className="display text-[18px]">{title}</h2>
+      <h2 className="display text-[20px]">{title}</h2>
       <div className="stack mt-2 text-sm muted leading-relaxed" style={{ gap: 8 }}>{children}</div>
     </section>
   );

@@ -34,7 +34,7 @@ export function ExerciseHistorySheet({ exId, onClose }: { exId: string; onClose:
           <div className="stat-grid cols-3">
             <div className="stat"><div className="label">Sessions</div><div className="v">{done.length}</div></div>
             <div className="stat"><div className="label">{timed ? "Longest" : "Best e1RM"}</div><div className="v">{best == null ? "—" : timed ? fmtReps(exId, best) : Math.round(best)}</div><div className="s">{timed ? "" : profile.units}</div></div>
-            <div className="stat"><div className="label">Last</div><div className="v text-[15px]">{fmtDate(done[0].date, { month: "short", day: "numeric" })}</div></div>
+            <div className="stat"><div className="label">Last</div><div className="v v-sm text-[15px]">{fmtDate(done[0].date, { month: "short", day: "numeric" })}</div></div>
           </div>
           {recent.length >= 2 && (
             <div className="card mt-3">

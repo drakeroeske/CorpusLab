@@ -13,7 +13,7 @@ One place to start. Each file below records a decision we agreed on, in the orde
 ## Superseded details
 
 - **Colors and fonts in UI-REDESIGN.md** (cobalt, Archivo, Space Mono) were replaced by BRAND-PASS.md. Use the brand pass for colors.
-- **Body font in BRAND-PASS.md** (IBM Plex Mono) was replaced by Space Grotesk in READINESS-RING.md. Current fonts: Space Grotesk for reading text, Archivo Black / Anton for caps titles, bold Inter for numbers.
+- **Fonts in BRAND-PASS.md and READINESS-RING.md** (Plex Mono, Space Grotesk, Archivo Black / Anton, Inter) are replaced. Current fonts, self-hosted in `client/src/assets/fonts/` and set as tokens in `client/src/index.css`: Pear Sans (`--font-display`) for h1/h2, screen titles and big stat numbers (500/700, 20px+, -0.01em); Geist (`--font-body`) for body, buttons, labels and nav (400/500/600); Geist Mono (`--font-mono`, tabular) for sets, reps, weights, timers and numeric columns.
 - **The RXS name** in UI-REDESIGN.md is out of date; the app is Corpus everywhere users can see it. The live site address is still `rxs-lab.pplx.app`.
 
 ## Adding a new note

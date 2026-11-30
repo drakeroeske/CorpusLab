@@ -320,7 +320,7 @@ export function ImportProgramSheet({ onClose }: { onClose: () => void }) {
       {mode === "text" && (
         <div className="mt-3">
           <p className="text-sm">Paste your plan, one exercise per line. Day names on their own line start a new day.</p>
-          <textarea className="input mt-2" style={{ minHeight: 160, fontFamily: "var(--font-sans)", fontSize: 13 }} placeholder={"Push\nBench press 4x6-8\nIncline DB press 3x10\nLateral raise 3x15\n\nPull\nDeadlift 3x5\nLat pulldown 3x10-12"} value={text} onChange={(e) => setText(e.target.value)} data-testid="textarea-import-text" />
+          <textarea className="input mt-2" style={{ minHeight: 160, fontFamily: "var(--font-body)", fontSize: 13 }} placeholder={"Push\nBench press 4x6-8\nIncline DB press 3x10\nLateral raise 3x15\n\nPull\nDeadlift 3x5\nLat pulldown 3x10-12"} value={text} onChange={(e) => setText(e.target.value)} data-testid="textarea-import-text" />
           <button className="btn btn-primary btn-lg btn-block mt-3" disabled={!text.trim()} onClick={() => runText(text)} data-testid="button-parse-text"><ClipboardPaste size={18} /> Read it</button>
         </div>
       )}

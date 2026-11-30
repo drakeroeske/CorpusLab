@@ -138,9 +138,9 @@ export function SetRow({ set: st, n, onEdit, testId, exId }: { set: SetLog; n: n
       <span className="muted w-12 shrink-0">Set {n}</span>
       <span className="mono flex-1 min0">
         <b>{fmtSet(st, " × ", exId)}</b>
-        {st.kind && <span className="chip ml-2" style={{ fontFamily: "var(--font-sans)" }}>{KIND_LABEL[st.kind]}</span>}
+        {st.kind && <span className="chip ml-2" style={{ fontFamily: "var(--font-body)" }}>{KIND_LABEL[st.kind]}</span>}
         {st.rir != null && <span className="muted"> · {st.rir} RIR</span>}{st.quality != null && <span className="muted"> · Q{st.quality}</span>}
-        {st.note && <span className="block text-[13px] muted" style={{ fontFamily: "var(--font-sans)", whiteSpace: "normal" }} data-testid={`${testId}-note`}>“{st.note}”</span>}
+        {st.note && <span className="block text-[13px] muted" style={{ fontFamily: "var(--font-body)", whiteSpace: "normal" }} data-testid={`${testId}-note`}>“{st.note}”</span>}
       </span>
       <Pencil size={14} className="faint shrink-0" />
     </button>
