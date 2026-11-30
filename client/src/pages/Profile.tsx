@@ -17,9 +17,9 @@ import { InstallCard } from "@/components/Install";
 import { PLEDGE_ENABLED, PledgeSheet } from "@/components/Pledge";
 import { NotificationsCard } from "@/components/Notifications";
 import { buildDemo } from "@/lib/demo";
-import { convertUnits, downloadText, sessionsCsv, shareOrDownload } from "@/lib/actions";
+import { activitiesCsv, bodyCsv, convertUnits, downloadText, mealsCsv, sessionsCsv, shareOrDownload } from "@/lib/actions";
 import { dateKey, fmtDate } from "@/lib/engine";
-import { EX } from "@/lib/exercises";
+import { EX, isTimed } from "@/lib/exercises";
 import type { AppState, Experience, Goal, Profile as P, Sex } from "@/lib/types";
 
 const GOALS: { v: Goal; l: string }[] = [{ v: "muscle", l: "Build muscle" }, { v: "strength", l: "Get stronger" }, { v: "fatloss", l: "Lose fat" }, { v: "recomp", l: "Recomp" }];
@@ -242,16 +242,23 @@ const BACKUP_KEY = "rxs.lastBackupAt";
 function BackupCard({ state, onMore }: { state: AppState; onMore: () => void }) {
   const ui = useUI();
   const [last, setLast] = useState<string | null>(() => { try { return localStorage.getItem(BACKUP_KEY); } catch { return null; } });
-  const [busy, setBusy] = useState<"json" | "csv" | null>(null);
+  type Kind = "json" | "workouts" | "meals" | "body" | "activities";
+  const [busy, setBusy] = useState<Kind | null>(null);
   const mark = () => { const t = new Date().toISOString(); try { localStorage.setItem(BACKUP_KEY, t); } catch { /* ignore */ } setLast(t); };
   const sets = state.sessions.reduce((a, s) => a + s.exercises.reduce((b, l) => b + l.sets.length, 0), 0);
   const daysSince = last ? Math.floor((Date.now() - new Date(last).getTime()) / 86400000) : null;
-  const run = async (kind: "json" | "csv") => {
+  const run = async (kind: Kind) => {
     setBusy(kind);
     try {
+      const csv: Record<Exclude<Kind, "json">, () => string> = {
+        workouts: () => sessionsCsv(state, (id) => EX[id]?.name ?? id, isTimed),
+        meals: () => mealsCsv(state),
+        body: () => bodyCsv(state),
+        activities: () => activitiesCsv(state),
+      };
       const r = kind === "json"
         ? await shareOrDownload(`corpus-backup-${dateKey()}.json`, JSON.stringify(state), "application/json")
-        : await shareOrDownload(`corpus-workouts-${dateKey()}.csv`, sessionsCsv(state, (id) => EX[id]?.name ?? id), "text/csv");
+        : await shareOrDownload(`corpus-${kind}-${dateKey()}.csv`, csv[kind](), "text/csv");
       if (r === "failed") ui.toast("Couldn't save the file. Use 'More options' to copy it instead.");
       else { if (kind === "json") mark(); ui.toast(kind === "json" ? (r === "shared" ? "Backup shared" : "Backup downloaded") : (r === "shared" ? "CSV shared" : "CSV downloaded")); }
     } finally { setBusy(null); }
@@ -265,11 +272,15 @@ function BackupCard({ state, onMore }: { state: AppState; onMore: () => void }) 
         </div>
         <span className={`chip ${daysSince != null && daysSince <= 30 ? "chip-signal" : ""}`} data-testid="text-last-backup">{last ? (daysSince === 0 ? "Backed up today" : `Backup ${daysSince}d ago`) : "No backup yet"}</span>
       </div>
-      <div className="grid grid-cols-2 gap-2 mt-3">
-        <button className="btn btn-primary" disabled={busy !== null} onClick={() => run("json")} data-testid="button-backup-now"><Download size={16} /> {busy === "json" ? "Saving…" : "Back up now"}</button>
-        <button className="btn" disabled={busy !== null} onClick={() => run("csv")} data-testid="button-export-csv"><Download size={16} /> {busy === "csv" ? "Saving…" : "Workouts .csv"}</button>
+      <button className="btn btn-primary btn-block mt-3" disabled={busy !== null} onClick={() => run("json")} data-testid="button-backup-now"><Download size={16} /> {busy === "json" ? "Saving…" : "Back up everything"}</button>
+      <p className="text-[11px] faint mt-2">A full copy you can restore later (Import below). On iPhone the share sheet opens so you can Save to Files.</p>
+      <div className="label mt-3 mb-2">Spreadsheets (.csv)</div>
+      <div className="grid grid-cols-2 gap-2">
+        {([["workouts", "Workouts", state.sessions.length], ["meals", "Meals", state.meals.length], ["body", "Weight & sleep", state.checkins.length], ["activities", "Activities", state.activities?.length ?? 0]] as const).map(([k, l, n]) => (
+          <button key={k} className="btn btn-sm" disabled={busy !== null || !n} onClick={() => run(k)} data-testid={`button-export-${k}`}>{busy === k ? "Saving…" : l}</button>
+        ))}
       </div>
-      <p className="text-[11px] faint mt-2">The backup is a full copy of this account's log that you can import later. On iPhone the share sheet opens so you can Save to Files. CSV opens in Numbers, Sheets or Excel.</p>
+      <p className="text-[11px] faint mt-2">Opens in Numbers, Google Sheets or Excel. Workouts include set types and notes.</p>
       <button className="btn btn-ghost btn-sm mt-1" onClick={onMore} data-testid="button-export">More options (copy as text)</button>
     </div>
   );
@@ -296,13 +307,27 @@ function ImportSheet({ onClose, onImport }: { onClose: () => void; onImport: (s:
   const [txt, setTxt] = useState("");
   const [err, setErr] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
+  const { state: current } = useStore();
+  const [pending, setPending] = useState<AppState | null>(null);
   const parse = (raw: string) => {
     try {
       const s = JSON.parse(raw);
       if (!s || typeof s !== "object" || !Array.isArray(s.sessions)) throw new Error("Not a Corpus export");
-      onImport(s as AppState);
+      setPending(s as AppState);
     } catch (e) { setErr(e instanceof Error ? e.message : "Invalid JSON"); }
   };
+  const count = (s: Partial<AppState>) => `${s.sessions?.length ?? 0} workouts · ${s.meals?.length ?? 0} meals · ${s.checkins?.length ?? 0} check-ins`;
+  if (pending) return (
+    <Sheet title="Restore this backup?" onClose={onClose} testId="sheet-import-confirm">
+      <div className="card"><div className="label">In the file</div><div className="text-sm mt-1" data-testid="text-import-file-counts">{pending.program?.name ? `${pending.program.name} · ` : ""}{count(pending)}</div></div>
+      <div className="card mt-2"><div className="label">Replaced (what's here now)</div><div className="text-sm mt-1">{count(current)}</div></div>
+      <p className="text-xs muted mt-3">Everything here is replaced by the file. Back up first if you might want today's data back.</p>
+      <div className="flex gap-2 mt-3">
+        <button className="btn flex-1" onClick={() => setPending(null)} data-testid="button-import-cancel">Back</button>
+        <button className="btn btn-warn flex-1" onClick={() => onImport(pending)} data-testid="button-import-confirm">Replace and restore</button>
+      </div>
+    </Sheet>
+  );
   return (
     <Sheet title="Import data" onClose={onClose} testId="sheet-import">
       <p className="text-sm muted">Replaces everything on this device with the file's contents.</p>

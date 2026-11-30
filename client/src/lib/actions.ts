@@ -80,14 +80,41 @@ export async function shareOrDownload(name: string, text: string, mime = "applic
 }
 
 /** Every logged set as a spreadsheet-friendly CSV. */
-export function sessionsCsv(state: { sessions: { date: string; dayName: string; exercises: { exId: string; sets: { weight: number; reps: number; rir?: number | null; quality?: number | null }[] }[] }[]; profile: { units: string } | null }, exName: (id: string) => string): string {
-  const esc = (v: unknown) => { const t = String(v ?? ""); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
-  const rows = [["date", "session", "exercise", "set", `weight_${state.profile?.units ?? "lb"}`, "reps", "rir", "quality", "e1rm"]];
-  for (const s of [...state.sessions].sort((a, b) => a.date.localeCompare(b.date))) {
+const csvEsc = (v: unknown) => { const t = String(v ?? ""); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+const toCsv = (rows: unknown[][]) => rows.map((r) => r.map(csvEsc).join(",")).join("\n");
+const opt = (v: number | null | undefined) => (v == null ? "" : String(v));
+
+/** One row per set. Timed exercises put seconds in the seconds column and leave reps/e1RM blank. */
+export function sessionsCsv(state: Pick<AppState, "sessions" | "profile">, exName: (id: string) => string, isTimedEx: (id: string) => boolean = () => false): string {
+  const rows: unknown[][] = [["date", "session", "exercise", "set", `weight_${state.profile?.units ?? "lb"}`, "reps", "seconds", "set_type", "extra_reps", "rir", "quality", "e1rm", "note"]];
+  for (const s of [...state.sessions].filter((x) => x.end).sort((a, b) => a.start - b.start)) {
     for (const l of s.exercises) l.sets.forEach((st, i) => {
-      const e1 = st.reps > 0 ? Math.round(st.weight * (1 + st.reps / 30)) : "";
-      rows.push([s.date, s.dayName, exName(l.exId), String(i + 1), String(st.weight), String(st.reps), st.rir == null ? "" : String(st.rir), st.quality == null ? "" : String(st.quality), String(e1)]);
+      const timed = isTimedEx(l.exId);
+      const e1 = !timed && st.reps > 0 ? Math.round(st.weight * (1 + st.reps / 30)) : "";
+      rows.push([s.date, s.dayName, exName(l.exId), i + 1, st.weight, timed ? "" : st.reps, timed ? st.reps : "", st.kind ?? "", (st.parts ?? []).map((p) => `${p.weight}x${p.reps}`).join(" "), opt(st.rir), opt(st.quality), e1, st.note ?? ""]);
     });
   }
-  return rows.map((r) => r.map(esc).join(",")).join("\n");
+  return toCsv(rows);
+}
+
+export function mealsCsv(state: Pick<AppState, "meals">): string {
+  const rows: unknown[][] = [["date", "time", "meal", "calories", "protein_g", "carbs_g", "fat_g"]];
+  for (const m of [...state.meals].sort((a, b) => a.time - b.time)) {
+    const t = new Date(m.time);
+    rows.push([m.date, `${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`, m.name, Math.round(m.cal), Math.round(m.p), Math.round(m.c), Math.round(m.f)]);
+  }
+  return toCsv(rows);
+}
+
+/** Daily check-ins: bodyweight, sleep, recovery numbers, steps. */
+export function bodyCsv(state: Pick<AppState, "checkins" | "profile">): string {
+  const rows: unknown[][] = [["date", `bodyweight_${state.profile?.units ?? "lb"}`, "sleep_h", "sleep_quality", "hrv", "resting_hr", "energy", "stress", "steps", "notes"]];
+  for (const c of [...state.checkins].sort((a, b) => a.date.localeCompare(b.date))) rows.push([c.date, opt(c.bodyWeight), opt(c.sleepH), opt(c.sleepQ), opt(c.hrv), opt(c.rhr), opt(c.energy), opt(c.stress), opt(c.steps), c.notes ?? ""]);
+  return toCsv(rows);
+}
+
+export function activitiesCsv(state: Pick<AppState, "activities">): string {
+  const rows: unknown[][] = [["date", "type", "name", "minutes", "distance_km", "effort_1_10", "avg_hr", "notes"]];
+  for (const a of [...(state.activities ?? [])].sort((x, y) => x.start - y.start)) rows.push([a.date, a.type, a.name ?? "", Math.round(a.durationSec / 6) / 10, opt(a.distanceKm), opt(a.rpe), opt(a.avgHr), a.notes ?? ""]);
+  return toCsv(rows);
 }
