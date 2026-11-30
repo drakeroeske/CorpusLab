@@ -7,8 +7,8 @@ import { BRAND_BLACK, BRAND_PINK, WORDMARK_LETTERS, WORDMARK_SQUARE, WORDMARK_VI
 export interface PRData { lift: string; weight: number; reps: number; e1rm: number; units: string; why: string; name: string; date: string }
 
 const BONE = "#ECE8DF", INK = BRAND_PINK, SIGNAL = "#E9A6D8";
-// Same type as the app: Archivo Black titles, Space Grotesk words, bold Inter numbers.
-const MONO = "'Space Grotesk', sans-serif", NUM = "Inter, sans-serif", DISPLAY = "'Archivo Black', 'Arial Black', sans-serif";
+// Same type as the app: Pear Sans titles and the hero number, Geist words, Geist Mono numbers.
+const BODY = "Geist, system-ui, sans-serif", MONO = "'Geist Mono', ui-monospace, monospace", DISPLAY = "'Pear Sans', Geist, system-ui, sans-serif";
 
 /** The Corpus wordmark, `width` px wide, top-left at x, y. */
 function drawWordmark(g: CanvasRenderingContext2D, x: number, y: number, width: number) {
@@ -39,7 +39,7 @@ function bakeGrain(g: CanvasRenderingContext2D, W: number, H: number, amount: nu
 export async function drawPRCard(canvas: HTMLCanvasElement, d: PRData) {
   const W = 1080, H = 1350;
   canvas.width = W; canvas.height = H;
-  try { await Promise.all([document.fonts.load(`400 80px ${DISPLAY}`), document.fonts.load(`700 80px ${MONO}`), document.fonts.load(`400 30px ${MONO}`), document.fonts.load(`700 80px ${NUM}`)]); } catch { /* fonts optional */ }
+  try { await Promise.all([document.fonts.load(`700 80px ${DISPLAY}`), document.fonts.load(`600 80px ${BODY}`), document.fonts.load(`400 30px ${BODY}`), document.fonts.load(`700 80px ${MONO}`)]); } catch { /* fonts optional */ }
   const g = canvas.getContext("2d")!;
   const U = d.units.toUpperCase();
   g.fillStyle = BONE; g.fillRect(0, 0, W, H);
@@ -47,28 +47,28 @@ export async function drawPRCard(canvas: HTMLCanvasElement, d: PRData) {
   g.fillStyle = SIGNAL; g.fillRect(0, 0, W, 250);
   g.fillStyle = INK; g.fillRect(0, 250, W, 8);
   g.fillStyle = BRAND_BLACK;
-  g.font = `700 26px ${MONO}`; g.textBaseline = "alphabetic";
+  g.font = `600 26px ${BODY}`; g.textBaseline = "alphabetic";
   g.fillText("SPOTTER // PR", 60, 72);
-  g.font = `700 26px ${NUM}`; g.textAlign = "right"; g.fillText(`${d.date.slice(5, 7)}.${d.date.slice(8, 10)}.${d.date.slice(2, 4)}`, W - 60, 72); g.textAlign = "left";
-  g.font = `150px ${DISPLAY}`; g.fillText("NEW PR.", 50, 215);
+  g.font = `700 26px ${MONO}`; g.textAlign = "right"; g.fillText(`${d.date.slice(5, 7)}.${d.date.slice(8, 10)}.${d.date.slice(2, 4)}`, W - 60, 72); g.textAlign = "left";
+  g.font = `700 150px ${DISPLAY}`; g.fillText("NEW PR.", 50, 215);
   // diagram
   drawDiagram(g, 860, 500, 140, INK);
   // lift + weight + delta
-  g.fillStyle = INK; g.font = `700 34px ${MONO}`;
+  g.fillStyle = INK; g.font = `600 34px ${BODY}`;
   g.fillText(d.lift.toUpperCase(), 60, 350);
-  g.font = `700 190px ${NUM}`; g.fillText(fmt(d.weight), 44, 540);
-  g.font = `700 54px ${NUM}`; g.fillText(`${U} × ${d.reps}`, 60, 620);
+  g.font = `700 190px ${DISPLAY}`; g.fillText(fmt(d.weight), 44, 540);
+  g.font = `700 54px ${MONO}`; g.fillText(`${U} × ${d.reps}`, 60, 620);
   g.fillRect(60, 690, W - 120, 4);
-  g.font = `700 30px ${NUM}`;
-  g.fillText(`e1RM ${Math.round(d.e1rm)} ${U}`, 60, 755);
   g.font = `700 30px ${MONO}`;
+  g.fillText(`e1RM ${Math.round(d.e1rm)} ${U}`, 60, 755);
+  g.font = `600 30px ${BODY}`;
   g.fillText("VERIFIED BY CORPUS", 60, 805);
-  g.font = `400 30px ${MONO}`; wrap(g, `WHY: ${d.why.toUpperCase()}`, 60, 880, W - 120, 42);
+  g.font = `400 30px ${BODY}`; wrap(g, `WHY: ${d.why.toUpperCase()}`, 60, 880, W - 120, 42);
   // footer
   g.fillRect(60, 1150, W - 120, 4);
   drawWordmark(g, 60, 1192, 300);
   g.fillStyle = INK;
-  g.font = `700 24px ${MONO}`; g.textAlign = "right"; g.fillText(d.name.toUpperCase(), W - 60, 1258); g.textAlign = "left";
+  g.font = `600 24px ${BODY}`; g.textAlign = "right"; g.fillText(d.name.toUpperCase(), W - 60, 1258); g.textAlign = "left";
   bakeGrain(g, W, H, 0.12);
   return canvas.toDataURL("image/png");
 }

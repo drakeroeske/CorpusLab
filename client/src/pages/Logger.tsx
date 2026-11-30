@@ -133,7 +133,7 @@ function FocusExercise({ log, idx, rx, pe, fatigue, isFirstCompound, nextName, o
     <section className="card" data-testid={`card-exercise-${idx}`}>
       <div className="flex items-start justify-between gap-3">
         <button className="text-left min0" onClick={() => setHistOpen(true)} aria-label={`${ex.name}: see history`} data-testid={`button-exercise-history-${idx}`}>
-          <h2 className="text-[22px] font-bold leading-tight" data-testid={`text-exercise-name-${idx}`}>{ex.name} <History size={16} className="inline muted" style={{ verticalAlign: "1px" }} /></h2>
+          <h2 className="text-[22px] leading-tight" data-testid={`text-exercise-name-${idx}`}>{ex.name} <History size={16} className="inline muted" style={{ verticalAlign: "1px" }} /></h2>
         </button>
         {done ? <span className="chip chip-signal shrink-0"><Check size={12} /> Done</span> : <span className="chip shrink-0" data-testid={`text-set-count-${idx}`}>Set {log.sets.length + 1} of {rx.sets}</span>}
       </div>
@@ -141,7 +141,7 @@ function FocusExercise({ log, idx, rx, pe, fatigue, isFirstCompound, nextName, o
       {supersetWith && <div className="text-[13px] mt-1 flex items-center gap-1" data-testid={`text-superset-${idx}`}><Link2 size={13} /> Superset with {supersetWith.join(" and ")}</div>}
       <div className="mono text-[17px] mt-2" data-testid={`text-target-${idx}`}>
         <b>{target > 0 ? `${fmtW(target)} ${u}` : ex.equipment === "bodyweight" ? "Body weight" : rx.decision === "start" ? "Your pick" : "Body weight"}</b> × {rx.repMin}–{rx.repMax}{timed ? " s" : ""}
-        <span className="muted text-[14px]" style={{ fontFamily: "var(--font-sans)" }}> · {rx.sets} sets{timed ? "" : <> · <Term k="rir">{rx.rir} RIR</Term></>}</span>
+        <span className="muted text-[14px]" style={{ fontFamily: "var(--font-body)" }}> · {rx.sets} sets{timed ? "" : <> · <Term k="rir">{rx.rir} RIR</Term></>}</span>
       </div>
 
       {/* Tools that matter before or between sets. */}
@@ -416,7 +416,7 @@ export default function Logger() {
         <div className="card">
           <div className="label mb-2">Sets per muscle</div>
           {Object.entries(sum.sets).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0)).map(([m, n]) => (
-            <div key={m} className="flex items-center gap-3 mono text-sm" style={{ minHeight: 28 }}><span className="w-28 text-[13px]" style={{ fontFamily: "var(--font-sans)" }}><MuscleName m={m as Muscle} /></span><div className="flex-1 bar"><i style={{ width: `${Math.min(100, (n ?? 0) * 12)}%` }} /></div><span className="w-6 text-right">{n}</span></div>
+            <div key={m} className="flex items-center gap-3 mono text-sm" style={{ minHeight: 28 }}><span className="w-28 text-[13px]" style={{ fontFamily: "var(--font-body)" }}><MuscleName m={m as Muscle} /></span><div className="flex-1 bar"><i style={{ width: `${Math.min(100, (n ?? 0) * 12)}%` }} /></div><span className="w-6 text-right">{n}</span></div>
           ))}
         </div>
         {sum.prs.length > 0 && (

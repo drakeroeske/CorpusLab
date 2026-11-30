@@ -77,7 +77,7 @@ export function BodyMap({ values, view, onTap, selected, testId, height = 280 }:
           </polygon>
         ))),
       )}
-      <text x="60" y="242" textAnchor="middle" fontSize="6" fontWeight="700" fill="currentColor" fontFamily="Space Grotesk" letterSpacing="1">{view.toUpperCase()}</text>
+      <text x="60" y="242" textAnchor="middle" fontSize="6" fontWeight="600" fill="currentColor" style={{ fontFamily: "var(--font-body)" }} letterSpacing="1">{view.toUpperCase()}</text>
     </svg>
   );
 }
