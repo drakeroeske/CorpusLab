@@ -1,9 +1,9 @@
 // Riso Lab building blocks: Surface, Grain, PageHeader, Tag, NoteLine, FigCaption, LabTable, Rings, diagrams.
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { ChevronLeft } from "lucide-react";
 import { useUI } from "@/App";
 import { useStore } from "@/lib/store";
 import { BRAND_BLACK, BRAND_PINK, MARK_C, MARK_VIEWBOX, WORDMARK_SQUARE } from "@/lib/brand";
-import { Wordmark } from "./ui";
 
 export type SurfaceStyle = "lab" | "riso";
 
@@ -84,33 +84,50 @@ function MeButton() {
   );
 }
 
-/** Screen header. Tab screens: logo and actions on top, the title below. Screens with a back button keep the title beside the actions. */
+/**
+ * Compact glass bar that fades in as the large title scrolls away (Apple large titles).
+ * Opacity follows the scroll position continuously, so it never pops.
+ */
+function CompactBar({ title }: { title: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let raf = 0;
+    const paint = () => {
+      raf = 0;
+      const p = Math.max(0, Math.min(1, (window.scrollY - 40) / 28));
+      el.style.opacity = String(p);
+      el.style.setProperty("--nb-y", `${(1 - p) * 6}px`);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(paint); };
+    paint();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); if (raf) cancelAnimationFrame(raf); };
+  }, []);
+  return <div ref={ref} className="navbar" aria-hidden="true"><span>{title}</span></div>;
+}
+
+/** Screen header: a large sentence-case title with an optional line above it, actions on the right. Screens with a back button put Back above. */
 export function PageHeader({ title, sub, right, back, me = true, testId }: {
   title: string; sub?: ReactNode; right?: ReactNode; back?: () => void; me?: boolean; testId?: string;
 }) {
   const t = title.replace(/[.!?]$/, "");
   const actions = <div className="shrink-0 flex items-center gap-2">{right}{me && <MeButton />}</div>;
-  if (!back) {
-    return (
+  return (
+    <>
+      <CompactBar title={t} />
       <div className="pagehead" data-testid={testId}>
-        <div className="flex items-center justify-between gap-3 mb-3">
-          <Wordmark />
+        {back && <button className="btn btn-sm btn-ghost mb-2" style={{ marginLeft: -8 }} onClick={back} data-testid="button-back"><ChevronLeft size={18} aria-hidden /> Back</button>}
+        <div className="flex items-end justify-between gap-3">
+          <div className="min0">
+            {sub && <div className="eyebrow">{sub}</div>}
+            <h1 className={`display min0 ${t.length > 14 ? "xlong" : ""}`}>{t}</h1>
+          </div>
           {actions}
         </div>
-        <h1 className={`display min0 ${t.length > 12 ? "xlong" : t.length > 7 ? "long" : ""}`}>{t}</h1>
-        {sub && <div className="mt-2 text-sm">{sub}</div>}
       </div>
-    );
-  }
-  return (
-    <div className="pagehead" data-testid={testId}>
-      <button className="btn btn-sm btn-outline mb-3" onClick={back} data-testid="button-back">← Back</button>
-      <div className="flex items-center justify-between gap-3">
-        <h1 className={`display min0 ${t.length > (right ? 10 : 12) ? "xlong" : t.length > (right ? 5 : 7) ? "long" : ""}`}>{t}</h1>
-        {actions}
-      </div>
-      {sub && <div className="mt-2 text-sm">{sub}</div>}
-    </div>
+    </>
   );
 }
 

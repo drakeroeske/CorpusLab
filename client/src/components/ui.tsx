@@ -1,81 +1,140 @@
-import { useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import type * as React from "react";
 import { Minus, Plus, X } from "lucide-react";
 import { BRAND_BLACK, BRAND_PINK, WORDMARK_LETTERS, WORDMARK_SQUARE, WORDMARK_VIEWBOX } from "@/lib/brand";
 
-// Sheets can stack (e.g. the exercise picker opens the New exercise form). Count them so page scrolling
-// only unlocks when the last one closes, no matter which order they unmount in.
-let openSheets = 0;
+// Sheets can stack (e.g. the exercise picker opens the New exercise form). Keep them in order so page
+// scrolling only unlocks when the last one closes, and Escape closes only the top one.
+const sheetStack: symbol[] = [];
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SCRIM = 0.4;
+
+/**
+ * A damped spring (Apple's "damping ratio + response" model). Starts from the current on-screen value and
+ * the given velocity, so it can take over mid-drag or mid-flight without a jump. Returns a cancel function.
+ */
+function springTo(from: number, to: number, v0: number, { response = 0.4, damping = 1 }: { response?: number; damping?: number },
+  onFrame: (x: number, v: number) => void, onDone?: () => void) {
+  const k = (2 * Math.PI / response) ** 2, c = (4 * Math.PI * damping) / response;
+  let x = from, v = v0, last = performance.now(), raf = 0;
+  const step = (now: number) => {
+    const dt = Math.min(0.032, (now - last) / 1000); last = now;
+    for (let i = 0; i < 4; i++) { const h = dt / 4, a = -k * (x - to) - c * v; v += a * h; x += v * h; }
+    if (Math.abs(x - to) < 0.4 && Math.abs(v) < 8) { onFrame(to, 0); onDone?.(); return; }
+    onFrame(x, v);
+    raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+  return () => cancelAnimationFrame(raf);
+}
+/** Where a flick would come to rest (UIScrollView-style deceleration). */
+const project = (v: number, d = 0.998) => ((v / 1000) * d) / (1 - d);
+/** Progressive resistance past an edge. */
+const rubber = (o: number, dim: number, c = 0.55) => (o * dim * c) / (dim + c * Math.abs(o));
 
 export function Sheet({ title, onClose, children, full, right, testId }: { title: ReactNode; onClose: () => void; children: ReactNode; full?: boolean; right?: ReactNode; testId?: string }) {
   const sheetRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
+  const reduced = useRef(reducedMotion()).current;
+  // Reduced motion keeps the CSS fade (entering/closing classes); otherwise the spring drives transform and scrim.
+  const [entering, setEntering] = useState(reduced);
   const [closing, setClosing] = useState(false);
-  const [entering, setEntering] = useState(true);
-  // Mount off-screen, then drop the class after a frame so the transform transition runs.
-  useEffect(() => { const id = requestAnimationFrame(() => requestAnimationFrame(() => setEntering(false))); return () => cancelAnimationFrame(id); }, []);
   const closingRef = useRef(false);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
-  // Play the exit (slide down + backdrop fade), then unmount via the parent's onClose.
-  const close = () => {
+  const pos = useRef({ y: 0, v: 0, h: 1 });
+  const stopSpring = useRef<() => void>(() => {});
+
+  const paint = (y: number) => {
+    const el = sheetRef.current, ov = overlayRef.current;
+    pos.current.y = y;
+    if (el) el.style.transform = `translate3d(0, ${y}px, 0)`;
+    if (ov) ov.style.backgroundColor = `rgba(17,17,17,${(SCRIM * Math.max(0, Math.min(1, 1 - y / pos.current.h))).toFixed(3)})`;
+  };
+  const animate = (to: number, v: number, opts: { response?: number; damping?: number }, done?: () => void) => {
+    stopSpring.current();
+    stopSpring.current = springTo(pos.current.y, to, v, opts, (x, vv) => { pos.current.v = vv; paint(x); }, done);
+  };
+
+  // Open: start one sheet-height down and spring up (critically damped: no bounce on a tap).
+  // Layout effect, so the first painted frame is already off-screen (no flash at the final position).
+  useLayoutEffect(() => {
+    const el = sheetRef.current;
+    if (reduced) { const id = requestAnimationFrame(() => requestAnimationFrame(() => setEntering(false))); return () => cancelAnimationFrame(id); }
+    if (!el) return;
+    pos.current.h = el.offsetHeight || window.innerHeight;
+    paint(pos.current.h);
+    animate(0, 0, { response: 0.42, damping: 1 });
+    return () => stopSpring.current();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Close: carry the release velocity into the exit, then unmount via the parent's onClose.
+  const close = (velocity = 0) => {
     if (closingRef.current) return;
     closingRef.current = true;
-    setClosing(true);
-    const el = sheetRef.current;
-    if (el) { el.style.transform = ""; }
-    if (overlayRef.current) overlayRef.current.style.backgroundColor = "";
-    window.setTimeout(() => onCloseRef.current(), reducedMotion() ? 200 : 260);
+    if (reduced) { setClosing(true); window.setTimeout(() => onCloseRef.current(), 200); return; }
+    if (overlayRef.current) overlayRef.current.style.pointerEvents = "none";
+    animate(pos.current.h, velocity, { response: 0.34, damping: 1 }, () => onCloseRef.current());
   };
+
   useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === "Escape" && close();
+    const me = Symbol("sheet");
+    sheetStack.push(me);
+    const opener = document.activeElement as HTMLElement | null;
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape" && sheetStack[sheetStack.length - 1] === me) close(); };
     window.addEventListener("keydown", k);
-    openSheets++;
     document.body.style.overflow = "hidden";
+    sheetRef.current?.focus({ preventScroll: true });
     return () => {
       window.removeEventListener("keydown", k);
-      openSheets = Math.max(0, openSheets - 1);
-      if (openSheets === 0) document.body.style.overflow = "";
+      const i = sheetStack.indexOf(me); if (i >= 0) sheetStack.splice(i, 1);
+      if (sheetStack.length === 0) document.body.style.overflow = "";
+      if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Drag the header down to dismiss: tracks the finger 1:1, rubber-bands upward, and flings shut on velocity.
-  const drag = useRef<{ y: number; t: number; dy: number } | null>(null);
+  // Drag the header: follows the finger 1:1 from where it was grabbed (even mid-animation), rubber-bands upward,
+  // and on release projects the flick's momentum to decide between closing and snapping back.
+  const drag = useRef<{ start: number; hist: [number, number][] } | null>(null);
   const onPointerDown = (e: React.PointerEvent) => {
-    if (full || closingRef.current || (e.target as HTMLElement).closest("button, a, input, select, textarea")) return;
-    drag.current = { y: e.clientY, t: performance.now(), dy: 0 };
+    if (full || reduced || closingRef.current || (e.target as HTMLElement).closest("button, a, input, select, textarea")) return;
+    stopSpring.current();
+    pos.current.h = sheetRef.current?.offsetHeight || pos.current.h;
+    drag.current = { start: e.clientY - Math.max(0, pos.current.y), hist: [[e.clientY, performance.now()]] };
     try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
     sheetRef.current?.classList.add("dragging");
   };
   const onPointerMove = (e: React.PointerEvent) => {
-    const d = drag.current, el = sheetRef.current;
-    if (!d || !el) return;
-    const raw = e.clientY - d.y;
-    const dy = raw >= 0 ? raw : -Math.sqrt(-raw) * 3; // rising friction past the top
-    d.dy = raw;
-    el.style.transform = `translateY(${dy}px)`;
-    const p = Math.max(0, Math.min(1, raw / el.offsetHeight));
-    if (overlayRef.current) overlayRef.current.style.backgroundColor = `rgba(17,17,17,${0.4 * (1 - p)})`;
+    const d = drag.current;
+    if (!d) return;
+    const raw = e.clientY - d.start;
+    paint(raw >= 0 ? raw : -rubber(-raw, pos.current.h));
+    d.hist.push([e.clientY, performance.now()]);
+    if (d.hist.length > 6) d.hist.shift();
   };
   const onPointerUp = () => {
-    const d = drag.current, el = sheetRef.current;
+    const d = drag.current;
     drag.current = null;
-    if (!d || !el) return;
-    el.classList.remove("dragging");
-    const v = d.dy / Math.max(1, performance.now() - d.t);
-    if (d.dy > el.offsetHeight * 0.3 || (d.dy > 10 && v > 0.11)) close();
-    else { el.style.transform = ""; if (overlayRef.current) overlayRef.current.style.backgroundColor = ""; }
+    if (!d) return;
+    sheetRef.current?.classList.remove("dragging");
+    const a = d.hist[0], b = d.hist[d.hist.length - 1];
+    // px/s over the last few moves; a pause before letting go means no fling.
+    const v = performance.now() - b[1] > 80 ? 0 : ((b[0] - a[0]) / Math.max(1, b[1] - a[1])) * 1000;
+    const y = pos.current.y, h = pos.current.h;
+    if (y > 0 && (y > h * 0.3 || y + project(v) > h * 0.5)) close(v);
+    else animate(0, v, { response: 0.36, damping: Math.abs(v) > 400 ? 0.82 : 1 }); // a little bounce only after a real flick
   };
 
   return (
-    <div ref={overlayRef} className={`overlay ${entering ? "entering" : ""} ${closing ? "closing" : ""}`} onClick={close} role="dialog" aria-modal="true" data-testid={testId}>
-      <div ref={sheetRef} className={`sheet ${full ? "full" : ""} ${entering ? "entering" : ""} ${closing ? "closing" : ""}`} onClick={(e) => e.stopPropagation()}>
+    <div ref={overlayRef} className={`overlay ${reduced ? "" : "js"} ${entering ? "entering" : ""} ${closing ? "closing" : ""}`} onClick={() => close()} role="dialog" aria-modal="true" data-testid={testId}>
+      <div ref={sheetRef} tabIndex={-1} className={`sheet ${reduced ? "" : "js"} ${full ? "full" : ""} ${entering ? "entering" : ""} ${closing ? "closing" : ""}`} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
+          {!full && <span className="sheet-grab" aria-hidden="true" />}
           <h3>{title}</h3>
           {right}
-          <button className="icon-btn" onClick={close} aria-label="Close" data-testid="button-close-sheet"><X size={18} /></button>
+          <button className="icon-btn" onClick={() => close()} aria-label="Close" data-testid="button-close-sheet"><X size={18} /></button>
         </div>
         {children}
       </div>
