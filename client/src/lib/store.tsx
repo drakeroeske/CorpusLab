@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { AppState, Profile } from "./types";
 import { getLocalStore } from "./persist-local";
-import { emptyState, upgradeState } from "./empty";
+import { emptyState, uniqueProgramIds, upgradeState } from "./empty";
 import { registerCustomExercises } from "./exercises";
 import { api, ApiError } from "./api";
 import { computePublicStats } from "./social";
@@ -98,7 +98,18 @@ export function StoreProvider({ children, mode = "offline", initial, onAuthLost 
     }, mode === "offline" ? 120 : 700);
     return () => clearTimeout(t);
   }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
-  const set = useCallback((fn: (s: AppState) => AppState) => setState((s) => fn(s)), []);
+  const set = useCallback((fn: (s: AppState) => AppState) => setState((prev) => {
+    let next = fn(prev);
+    if (next.program && next.program !== prev.program) {
+      let program = uniqueProgramIds(next.program)!;
+      // The server keeps a coach's edit over an older copy by comparing coachEditedAt. Carry the newest stamp we've
+      // already seen onto whatever program replaces it, or switching programs would be undone on the next save.
+      const seen = prev.program?.coachEditedAt ?? 0;
+      if (seen > (program.coachEditedAt ?? 0)) program = { ...program, coachEditedAt: seen };
+      if (program !== next.program) next = { ...next, program };
+    }
+    return next;
+  }), []);
   const replace = useCallback((s: AppState) => setState(upgradeState(s)), []);
   const profile = state.profile ?? FALLBACK_PROFILE;
   // An active bodyweight goal (target + deadline) sets the calorie gap; otherwise the profile goal does.

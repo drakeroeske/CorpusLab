@@ -17,7 +17,13 @@ export function StartWorkoutSheet({ onClose }: { onClose: () => void }) {
 
   const [logging, setLogging] = useState(false);
   const begin = (make: () => Session) => {
-    set((s) => (s.activeSession ? s : { ...s, activeSession: make() }));
+    // Never silently drop you into a different workout that was already open.
+    const open = state.activeSession;
+    if (open) {
+      const logged = open.exercises.reduce((a, l) => a + l.sets.length, 0);
+      if (!window.confirm(`${open.dayName} is already in progress${logged ? ` with ${logged} set${logged === 1 ? "" : "s"} logged` : ""}. Discard it and start this one instead?`)) return;
+    }
+    set((s) => ({ ...s, activeSession: make() }));
     onClose();
     ui.setSub("train", "session");
     ui.setTab("train");
