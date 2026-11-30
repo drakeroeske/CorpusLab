@@ -324,7 +324,9 @@ export default function Logger() {
     return { ...st, activeSession: syncSession(st, st.activeSession, d, t.readiness.score, u) };
   });
   // Program edited before the first set? Just follow the program — nothing to lose.
-  useEffect(() => { if (stale && day && totalLogged === 0) resync(); }, [stale, day, totalLogged]); // eslint-disable-line
+  // Only when the day is unmistakably the one this workout was started from (same id, one match, same name).
+  const sameDay = !!(day && s && day.name === s.dayName && state.program?.days.filter((d) => d.id === s.dayId).length === 1);
+  useEffect(() => { if (stale && day && sameDay && totalLogged === 0) resync(); }, [stale, day, sameDay, totalLogged]); // eslint-disable-line
   const rxMap = useMemo(() => {
     const m: Record<string, { pe: ProgramExercise; rx: Prescription }> = {};
     if (!day) return m;

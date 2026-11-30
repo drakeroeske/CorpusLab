@@ -1,5 +1,28 @@
-import type { AppState } from "./types";
-import { upgradeExerciseMuscles, upgradeMuscles } from "./exercises";
+import type { AppState, Program } from "./types";
+import { newId, upgradeExerciseMuscles, upgradeMuscles } from "./exercises";
+
+/**
+ * Every day and every exercise slot in a program needs its own id: workouts find their day by id, so two days sharing
+ * one would start the wrong day's exercises. Later duplicates get fresh ids (the first keeps its id and its history).
+ * Returns the same object when nothing needed fixing.
+ */
+export function uniqueProgramIds(p: Program | null | undefined): Program | null | undefined {
+  if (!p?.days) return p;
+  const dayIds = new Set<string>(), peIds = new Set<string>();
+  let changed = false;
+  const days = p.days.map((d) => {
+    let day = d;
+    if (!d.id || dayIds.has(d.id)) { day = { ...d, id: newId("day") }; changed = true; }
+    dayIds.add(day.id);
+    const exercises = day.exercises.map((pe) => {
+      if (pe.id && !peIds.has(pe.id)) { peIds.add(pe.id); return pe; }
+      changed = true;
+      const id = newId("pe"); peIds.add(id); return { ...pe, id };
+    });
+    return exercises.some((x, i) => x !== day.exercises[i]) ? { ...day, exercises } : day;
+  });
+  return changed ? { ...p, days } : p;
+}
 
 export const emptyState = (): AppState => ({
   version: 4, profile: null, program: null, sessions: [], checkins: [], meals: [], favorites: [], recentFoods: [],
@@ -39,6 +62,8 @@ export function upgradeState(raw: Partial<AppState> | null | undefined): AppStat
     const BIG = new Set(["back_squat", "deadlift", "trap_bar_dl", "leg_press", "hip_thrust", "rdl"]);
     s.program = { ...s.program, days: s.program.days.map((d) => ({ ...d, exercises: d.exercises.map((pe) => (BIG.has(pe.exId) && pe.increment === 10 ? { ...pe, increment: 5 } : pe)) })) };
   }
+  s.program = uniqueProgramIds(s.program) ?? null;
+  if (s.savedPrograms) s.savedPrograms = s.savedPrograms.map((sp) => { const program = uniqueProgramIds(sp.program); return program && program !== sp.program ? { ...sp, program } : sp; });
   s.version = 4;
   return s;
 }
