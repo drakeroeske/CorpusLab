@@ -1,5 +1,6 @@
 import { GoalWatcher } from "@/components/Goals";
 import { YearPlanWatcher } from "@/components/YearPlan";
+import { RestAlertWatcher } from "@/pages/Logger";
 import { createContext, useContext, useEffect, useState } from "react";
 import { Eye } from "lucide-react";
 import { StoreProvider, useStore } from "@/lib/store";
@@ -93,6 +94,7 @@ function Shell() {
         {!viewing && <NotifPlanSync />}
         {!viewing && <GoalWatcher />}
         {!viewing && <YearPlanWatcher />}
+        {!viewing && <RestAlertWatcher />}
         {tab === "today" && <Today />}
         {tab === "train" && <Train />}
         {tab === "progress" && <Progress />}

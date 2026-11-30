@@ -181,6 +181,10 @@ export default function Profile() {
         <div className="card stack">
           <div className="flex items-center justify-between gap-3"><span className="text-sm">Compounds</span><Stepper value={state.restDefaults.compound} step={15} min={30} max={600} decimals={0} unit="s" onChange={(v) => set((s) => ({ ...s, restDefaults: { ...s.restDefaults, compound: v } }))} testId="stepper-rest-compound" /></div>
           <div className="flex items-center justify-between gap-3"><span className="text-sm">Isolation</span><Stepper value={state.restDefaults.isolation} step={15} min={30} max={600} decimals={0} unit="s" onChange={(v) => set((s) => ({ ...s, restDefaults: { ...s.restDefaults, isolation: v } }))} testId="stepper-rest-isolation" /></div>
+          <div className="flex items-center justify-between gap-3"><span className="text-sm">When rest is up</span>
+            <Seg value={profile.restAlert ?? "both"} onChange={(v) => upd({ restAlert: v })} options={[{ v: "both", l: "Chime + buzz" }, { v: "buzz", l: "Buzz" }, { v: "off", l: "Off" }]} testId="seg-rest-alert" />
+          </div>
+          <p className="text-xs faint">Works while the app is open. iPhones don't allow buzzing from a home-screen app, and a locked phone needs the future native app.</p>
         </div>
 
         {mode !== "readonly" && (

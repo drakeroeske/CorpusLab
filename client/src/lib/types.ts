@@ -116,6 +116,8 @@ export interface Profile {
   calorieSplit?: { mode: CalorieSplitMode; amount: number };
   /** Spread a day's over/under across the rest of the week (Mon–Sun). Missing = on. */
   calorieRebalance?: boolean;
+  /** When the rest timer runs out: chime + buzz (default), buzz only, or nothing. */
+  restAlert?: "both" | "buzz" | "off";
 }
 
 /** A drop set strips weight and keeps going; a rest-pause set rests ~15s and squeezes out mini-sets at the same weight. */
@@ -134,6 +136,8 @@ export interface SetLog {
   rir?: number | null;
   /** Set quality 1–5: 1 grind / form broke down … 5 crisp, bar speed held. Optional. */
   quality?: number | null;
+  /** Free-text note on this set: "elbow twinge", "paused reps", "belt on". */
+  note?: string;
   ts: number;
 }
 

@@ -43,6 +43,7 @@ function nextPart(kind: SetKind, parts: SetPart[], weight: number, reps: number,
 
 /** Clean up before saving: rest-pause mini-sets use the main weight, empty rows go, and no rows left means a normal set. */
 export function normalizeSet(x: SetLog): SetLog {
+  if (x.note != null) { const note = x.note.trim().slice(0, 280); x = note ? { ...x, note } : (({ note: _n, ...rest }) => rest)(x); }
   const parts = (x.parts ?? []).filter((p) => p.reps > 0).map((p) => (x.kind === "restpause" ? { ...p, weight: x.weight } : p));
   if (!x.kind || parts.length === 0) { const { kind: _k, parts: _p, ...rest } = x; return rest; }
   return { ...x, parts };
@@ -96,8 +97,9 @@ export function EditSetSheet({ title, initial, units, inc, exId, onSave, onDelet
   const [parts, setParts] = useState<SetPart[]>(initial.parts ?? []);
   const [rir, setRir] = useState<number | null>(initial.rir ?? null);
   const [quality, setQuality] = useState<number | null>(initial.quality ?? null);
+  const [note, setNote] = useState(initial.note ?? "");
   const [confirmDel, setConfirmDel] = useState(false);
-  const save = () => { onSave(normalizeSet({ ...initial, weight: w, reps, kind, parts, rir, quality })); onClose(); };
+  const save = () => { onSave(normalizeSet({ ...initial, weight: w, reps, kind, parts, rir, quality, note })); onClose(); };
   return (
     <Sheet title={title} onClose={onClose} testId="sheet-edit-set">
       <div className="stack" style={{ gap: 12 }}>
@@ -112,6 +114,9 @@ export function EditSetSheet({ title, initial, units, inc, exId, onSave, onDelet
         <div className="field"><span className="label">Set quality (optional) · 1 grind → 5 crisp</span>
           <Seg className="seg-num seg-lime" value={quality ?? -1} onChange={(v) => setQuality(v === -1 ? null : v)} options={[{ v: -1, l: "–" }, { v: 1, l: "1" }, { v: 2, l: "2" }, { v: 3, l: "3" }, { v: 4, l: "4" }, { v: 5, l: "5" }]} testId="seg-edit-quality" />
         </div>
+        <label className="field"><span className="label">Note (optional)</span>
+          <textarea className="input" rows={2} maxLength={280} value={note} placeholder="e.g. paused reps, elbow felt tight, belt on" onChange={(e) => setNote(e.target.value)} data-testid="input-edit-set-note" />
+        </label>
         <button className="btn btn-primary btn-lg btn-block" onClick={save} data-testid="button-save-set">Save set</button>
         {onDelete && (confirmDel ? (
           <div className="flex gap-2">
@@ -129,12 +134,13 @@ export function EditSetSheet({ title, initial, units, inc, exId, onSave, onDelet
 /** One logged set as a tappable row. Tapping opens the editor. */
 export function SetRow({ set: st, n, onEdit, testId, exId }: { set: SetLog; n: number; onEdit: () => void; testId: string; exId?: string }) {
   return (
-    <button type="button" className="w-full flex items-center gap-3 text-left text-[15px]" style={{ minHeight: 44, borderTop: "1px solid var(--line)" }} onClick={onEdit} aria-label={`Edit set ${n}`} data-testid={testId}>
+    <button type="button" className="w-full flex items-center gap-3 text-left text-[15px] py-1" style={{ minHeight: 44, borderTop: "1px solid var(--line)" }} onClick={onEdit} aria-label={`Edit set ${n}`} data-testid={testId}>
       <span className="muted w-12 shrink-0">Set {n}</span>
       <span className="mono flex-1 min0">
         <b>{fmtSet(st, " × ", exId)}</b>
         {st.kind && <span className="chip ml-2" style={{ fontFamily: "var(--font-sans)" }}>{KIND_LABEL[st.kind]}</span>}
         {st.rir != null && <span className="muted"> · {st.rir} RIR</span>}{st.quality != null && <span className="muted"> · Q{st.quality}</span>}
+        {st.note && <span className="block text-[13px] muted" style={{ fontFamily: "var(--font-sans)", whiteSpace: "normal" }} data-testid={`${testId}-note`}>“{st.note}”</span>}
       </span>
       <Pencil size={14} className="faint shrink-0" />
     </button>
