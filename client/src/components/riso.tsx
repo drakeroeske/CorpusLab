@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
 import { useUI } from "@/App";
 import { useStore } from "@/lib/store";
+import { Wordmark } from "@/components/ui";
 import { BRAND_BLACK, BRAND_PINK, MARK_C, MARK_VIEWBOX, WORDMARK_SQUARE } from "@/lib/brand";
 
 export type SurfaceStyle = "lab" | "riso";
@@ -88,7 +89,7 @@ function MeButton() {
  * Compact glass bar that fades in as the large title scrolls away (Apple large titles).
  * Opacity follows the scroll position continuously, so it never pops.
  */
-function CompactBar({ title }: { title: string }) {
+function CompactBar({ title }: { title: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -109,11 +110,28 @@ function CompactBar({ title }: { title: string }) {
 }
 
 /** Screen header: a large sentence-case title with an optional line above it, actions on the right. Screens with a back button put Back above. */
-export function PageHeader({ title, sub, right, back, me = true, testId }: {
-  title: string; sub?: ReactNode; right?: ReactNode; back?: () => void; me?: boolean; testId?: string;
+export function PageHeader({ title, sub, right, back, me = true, logo = false, testId }: {
+  title: string; sub?: ReactNode; right?: ReactNode; back?: () => void; me?: boolean;
+  /** Show the Corpus wordmark as the title (Today). `title` is then only the accessible name. */
+  logo?: boolean; testId?: string;
 }) {
   const t = title.replace(/[.!?]$/, "");
   const actions = <div className="shrink-0 flex items-center gap-2">{right}{me && <MeButton />}</div>;
+  // Wordmark height is size × 1.25: 26 → ~32px (matches the 32px titles), 14 → ~18px in the compact bar.
+  if (logo) return (
+    <>
+      <CompactBar title={<Wordmark size={14} />} />
+      <div className="pagehead" data-testid={testId}>
+        <div className="flex items-end justify-between gap-3">
+          <div className="min0">
+            <h1 className="pagehead-logo" aria-label={t}><Wordmark size={26} /></h1>
+            {sub && <div className="eyebrow eyebrow-below">{sub}</div>}
+          </div>
+          {actions}
+        </div>
+      </div>
+    </>
+  );
   return (
     <>
       <CompactBar title={t} />

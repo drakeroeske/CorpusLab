@@ -88,9 +88,9 @@ export default function Today() {
 
   return (
     <div>
-      <EngineHeader title={headerDate} testId="header-today"
+      <EngineHeader title="Corpus" logo testId="header-today"
         right={<><InboxButton /><button className="btn btn-sm btn-outline" onClick={() => ui.open("coach")} data-testid="button-open-coach">Coach</button></>}
-        sub={state.program ? <span className="muted" data-testid="text-phase">Week {t.phase.week}</span> : undefined} />
+        sub={<span className="muted" data-testid="text-date">{headerDate}</span>} />
       <div className="screen">
         {checkinFirst ? (startedCheckin ? <CheckInPage /> : (
           // Landing: a greeting and one button. The check-in opens from here.
