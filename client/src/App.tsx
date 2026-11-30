@@ -2,7 +2,7 @@ import { GoalWatcher } from "@/components/Goals";
 import { YearPlanWatcher } from "@/components/YearPlan";
 import { RestAlertWatcher } from "@/pages/Logger";
 import { createContext, useContext, useEffect, useState } from "react";
-import { Eye } from "lucide-react";
+import { Briefcase, Dumbbell, Eye, Sun, TrendingUp, Users, type LucideIcon } from "lucide-react";
 import { StoreProvider, useStore } from "@/lib/store";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import AuthScreen from "@/pages/Auth";
@@ -79,12 +79,12 @@ function Shell() {
   );
   if (!state.profile?.onboarded) return <UICtx.Provider value={ui}><Onboarding /><Toast msg={t.msg} /></UICtx.Provider>;
 
-  const tabs: { id: Tab; label: string }[] = [
-    { id: "today", label: "Today" },
-    { id: "train", label: "Train" },
-    { id: "progress", label: "Progress" },
-    { id: "social", label: "Social" },
-    ...(isCoach ? [{ id: "clients" as Tab, label: "Clients" }] : []),
+  const tabs: { id: Tab; label: string; Icon: LucideIcon }[] = [
+    { id: "today", label: "Today", Icon: Sun },
+    { id: "train", label: "Train", Icon: Dumbbell },
+    { id: "progress", label: "Progress", Icon: TrendingUp },
+    { id: "social", label: "Social", Icon: Users },
+    ...(isCoach ? [{ id: "clients" as Tab, label: "Clients", Icon: Briefcase }] : []),
   ];
   const surface = "surface-riso";
   return (
@@ -105,7 +105,7 @@ function Shell() {
           <i className="tab-ind" aria-hidden style={{ width: `calc((100% - 2 * var(--tab-pad)) / ${tabs.length})`, transform: `translateX(${Math.max(0, tabs.findIndex((x) => x.id === tab)) * 100}%)`, opacity: tabs.some((x) => x.id === tab) ? 1 : 0 }} />
           {tabs.map((x) => (
             <button key={x.id} aria-current={tab === x.id ? "page" : undefined} onClick={() => setTab(x.id)} data-testid={`tab-${x.id}`}>
-              <span>{x.label}</span>
+              <span><x.Icon size={20} aria-hidden />{x.label}</span>
               {x.id === "clients" && unreadMsgs > 0 && <span className="tab-badge" data-testid="text-tab-clients-unread">{unreadMsgs}</span>}
             </button>
           ))}

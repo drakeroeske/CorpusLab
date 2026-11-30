@@ -81,7 +81,7 @@ function CheckInForm({ mode, onDone }: { mode: "page" | "sheet"; onDone: () => v
     <div className="stack">
       {mode === "page" && (
         <div>
-          <h2 className="checkin-title" data-testid="text-checkin-title">How are you today?</h2>
+          <h2 className="checkin-title" data-testid="text-checkin-title">Check in</h2>
           <div className="flex items-center justify-between gap-3 mt-2">
             <p className="text-sm muted min0">Takes 20 seconds and sets today's weights.</p>
             {syncBtn}

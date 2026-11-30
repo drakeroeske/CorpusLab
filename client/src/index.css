@@ -68,7 +68,7 @@
   --border: var(--line);
   --border-strong: var(--ink);
   --text: var(--fg);
-  --muted: color-mix(in srgb, var(--fg) 75%, var(--page));
+  --muted: color-mix(in srgb, var(--fg) 72%, var(--page));
   --faint: color-mix(in srgb, var(--fg) 62%, var(--page));
   --tint: color-mix(in srgb, var(--ink) 12%, transparent);
   --lime: var(--ink);
@@ -84,13 +84,13 @@
   --font-display: "Pear Sans", "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-body: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --display-ls: -0.01em;
+  --display-ls: -0.02em;
   --radius: 12px;
   /* Squircle radii. Nested corners follow inner = outer − padding (floored at 8px so they still read as rounded). */
   --r-outer: 20px;              /* cards, alerts, tab bar */
   --r-sheet: 28px;              /* bottom sheets */
   --r-ctl: 12px;                /* buttons, inputs, chips on the page */
-  --r-card-inner: max(calc(var(--r-outer) - 18px), 8px); /* controls inside an 18px-padded .card */
+  --r-card-inner: max(calc(var(--r-outer) - 16px), 8px); /* controls inside a 16px-padded .card */
   --r-warn-inner: max(calc(var(--r-outer) - 14px), 8px); /* controls inside a .warn (14px padding) */
   --tab-pad: 6px;
   --r-tab-inner: calc(var(--r-outer) - var(--tab-pad)); /* active-tab pill: 20 − 6 = 14px */
@@ -102,7 +102,11 @@
   --shadow-2: 0 2px 6px rgba(60, 45, 30, .10), 0 16px 40px rgba(60, 45, 30, .16);
   --shadow-ink: 0 1px 2px rgba(184, 35, 106, .25), 0 6px 16px rgba(233, 65, 145, .28);
   --text-depth: 0 1px 1px rgba(60, 45, 30, .10), 0 3px 10px rgba(60, 45, 30, .14);
-  --tab-h: 58px;
+  --tab-h: 64px;
+  /* Glass material for floating chrome (tab bar, compact header). */
+  --glass: rgba(236, 232, 223, .72);
+  --glass-edge: rgba(255, 252, 245, .55);
+  --tint-2: color-mix(in srgb, var(--ink) 20%, transparent);
   /* Motion tokens (emil): one strong ease-out for UI, an iOS-like curve for sheets. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -123,7 +127,7 @@
 html, body { background: var(--page); color: var(--fg); }
 body {
   font-family: var(--font-body);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   overscroll-behavior-y: none;
@@ -133,12 +137,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button, a, label, .rowline, .labtable tr[data-click] { touch-action: manipulation; }
 button { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 input, select, textarea { background: transparent; font-size: 16px; }
-input::placeholder, textarea::placeholder { color: var(--fg); opacity: 0.45; }
+input::placeholder, textarea::placeholder { color: var(--faint); opacity: 1; font-family: var(--font-body); font-weight: 400; }
 ::selection { background: var(--ink); color: var(--page); }
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--ink-deep); outline-offset: 2px; }
 
 /* ---------- type ---------- */
-.display { color: var(--ink); font-family: var(--font-display); font-weight: 700; line-height: var(--display-lh); letter-spacing: var(--display-ls); text-transform: uppercase; }
+.display { color: var(--fg); font-family: var(--font-display); font-weight: 700; line-height: var(--display-lh); letter-spacing: var(--display-ls); text-wrap: balance; }
 .mono, .num { font-family: var(--font-mono); font-weight: 700; font-variant-numeric: tabular-nums; }
 /* Headings and screen titles: Pear Sans 700. Bare headings get the 20px floor; classes set bigger sizes. */
 h1, h2 { font-family: var(--font-display); font-weight: 700; letter-spacing: var(--display-ls); font-size: 20px; }
@@ -163,12 +167,12 @@ h1, h2 { font-family: var(--font-display); font-weight: 700; letter-spacing: var
 
 /* Page header: title, optional one-line subtitle, optional right-hand action. */
 .pagehead { position: relative; border-bottom: 1px solid var(--line); padding: calc(16px + env(safe-area-inset-top)) 16px 14px; margin-bottom: 20px; background: var(--page); }
-.pagehead h1 { font-size: clamp(36px, 11vw, 48px); text-transform: uppercase; white-space: nowrap; }
-.pagehead h1.long { font-size: clamp(28px, 8.5vw, 36px); }
-.pagehead h1.xlong { font-size: clamp(22px, 6.5vw, 28px); white-space: normal; }
+.pagehead h1 { font-size: 32px; line-height: 1.05; white-space: nowrap; }
+.pagehead h1.long { font-size: 32px; }
+.pagehead h1.xlong { font-size: 28px; white-space: normal; }
 .pagehead h1 small { font-size: 0.5em; }
 .topbar { position: relative; padding: calc(10px + env(safe-area-inset-top)) 16px 10px; display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--line); background: var(--page); }
-.topbar h1 { font-family: var(--font-display); font-size: 28px; line-height: 1; text-transform: uppercase; }
+.topbar h1 { font-family: var(--font-display); font-size: 24px; line-height: 1.1; }
 
 .tabbar {
   position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
@@ -191,7 +195,7 @@ h1, h2 { font-family: var(--font-display); font-weight: 700; letter-spacing: var
 .tab-dot { display: none; }
 
 /* ---------- surfaces ---------- */
-.card { position: relative; background: var(--panel); border: 0; padding: 18px; color: var(--fg); }
+.card { position: relative; background: var(--panel); border: 0; padding: 16px; color: var(--fg); }
 .card-flat { background: var(--panel); padding: 16px; }
 /* Selectable cards: picked = soft pink fill + ink outline. */
 .pick { position: relative; }
@@ -202,8 +206,8 @@ h1, h2 { font-family: var(--font-display); font-weight: 700; letter-spacing: var
 .divider { height: 0; border-top: 1px solid var(--line); margin: 12px 0; }
 .rowline { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); min-height: 44px; }
 .rowline:first-child { border-top: 0; }
-.section-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 8px; margin: 36px 0 12px; }
-.section-title h2 { font-family: var(--font-display); font-size: 20px; line-height: 1; letter-spacing: var(--display-ls); text-transform: uppercase; color: var(--ink); }
+.section-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 8px; margin: 32px 0 8px; }
+.section-title h2 { font-family: var(--font-display); font-size: 20px; line-height: 1.2; letter-spacing: -0.01em; color: var(--fg); }
 .section-title > :not(h2) { flex-shrink: 0; }
 
 /* Alert card: soft pink fill, thin ink frame. (.hatch kept as a no-op for old markup.) */
@@ -214,16 +218,16 @@ h1, h2 { font-family: var(--font-display); font-weight: 700; letter-spacing: var
 
 /* Tags */
 .chip {
-  display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px;
-  border: 1px solid var(--line); font-family: var(--font-body); font-size: 12px; font-weight: 600; color: var(--fg); white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px;
+  border: 0; background: color-mix(in srgb, var(--fg) 8%, var(--bone-dark)); font-family: var(--font-body); font-size: 12px; font-weight: 600; color: var(--fg); white-space: nowrap;
 }
-.chip-lime, .chip-orange, .chip-blue { color: var(--ink); }
+.chip-lime, .chip-orange, .chip-blue { background: var(--tint); color: var(--ink-deep); }
 .chip-signal { background: var(--ink); border-color: transparent; color: var(--page); }
 
 /* ---------- buttons ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 44px; padding: 0 16px; border: 1px solid var(--ink); background: transparent; color: var(--ink);
+  min-height: 44px; padding: 0 16px; border: 1px solid transparent; background: var(--bone-dark); color: var(--fg);
   font-family: var(--font-body); font-weight: 600; font-size: 14px;
   user-select: none; white-space: nowrap;
   transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-press) var(--ease-out);
@@ -231,20 +235,20 @@ h1, h2 { font-family: var(--font-display); font-weight: 700; letter-spacing: var
 /* Press feedback: a subtle scale so every tap feels physical. */
 .btn:active, .icon-btn:active { transform: scale(0.97); }
 .btn-block:active { transform: scale(0.985); }
-.btn:active { background: var(--tint); }
+.btn:active { background: color-mix(in srgb, var(--fg) 8%, var(--bone-dark)); }
 .btn:disabled { opacity: 0.45; pointer-events: none; }
 .btn-primary { background: var(--ink); border-color: var(--ink); color: var(--page); }
 .btn-primary:active { background: var(--ink-deep); }
-.btn-ghost { border-color: transparent; }
-.btn-ghost:active { background: transparent; color: var(--ink); text-decoration: underline; }
-.btn-outline { background: transparent; border-color: var(--line-strong); }
+.btn-ghost { border-color: transparent; background: transparent; color: var(--ink-deep); padding: 0 8px; }
+.btn-ghost:active { background: var(--tint); }
+.btn-outline { background: var(--bone-dark); }
 .btn-warn { border-style: dashed; }
 .btn-social { background: var(--bone-dark); color: var(--fg); border-color: var(--ink); }
-.btn-lg { min-height: 54px; font-size: 16px; }
+.btn-lg { min-height: 56px; font-size: 16px; }
 .btn-sm { min-height: 44px; padding: 0 12px; font-size: 13px; }
 .btn-block { width: 100%; }
-.icon-btn { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); flex-shrink: 0; transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-press) var(--ease-out); }
-.icon-btn:active { background: var(--tint); }
+.icon-btn { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: var(--bone-dark); color: var(--fg); flex-shrink: 0; transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-press) var(--ease-out); }
+.icon-btn:active { background: color-mix(in srgb, var(--fg) 8%, var(--bone-dark)); }
 
 /* ---------- segmented & subtabs ---------- */
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--line-strong); background: var(--page); }
@@ -263,7 +267,7 @@ h1, h2 { font-family: var(--font-display); font-weight: 700; letter-spacing: var
 
 /* ---------- inputs ---------- */
 .field { display: flex; flex-direction: column; gap: 6px; }
-.input, .select, .textarea { min-height: 44px; width: 100%; padding: 0 12px; border: 1px solid var(--line-strong); background-color: var(--bone-dark); color: var(--fg); font-family: var(--font-body); }
+.input, .select, .textarea { min-height: 48px; width: 100%; padding: 0 16px; border: 1px solid var(--line-strong); background-color: var(--bone-dark); color: var(--fg); font-family: var(--font-body); }
 .input.mono { font-family: var(--font-mono); }
 /* Number boxes (weight, reps, age, targets…) type in Geist Mono like every other number. */
 input[inputmode="decimal"], input[inputmode="numeric"], input[type="number"] { font-family: var(--font-mono); font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -274,15 +278,14 @@ input[inputmode="decimal"], input[inputmode="numeric"], input[type="number"] { f
 .card .input, .card .select, .card .textarea, .card .stepper, .warn .input, .warn .stepper { background-color: var(--page); }
 .select option { background: var(--page); color: var(--fg); }
 
-.stepper { display: grid; grid-template-columns: 48px 1fr 48px; align-items: stretch; border: 1px solid var(--line-strong); background: var(--bone-dark); }
-.stepper button { min-height: 56px; display: flex; align-items: center; justify-content: center; color: var(--ink); }
-.stepper button:first-child { border-right: 1px solid var(--line); }
-.stepper button:last-child { border-left: 1px solid var(--line); }
+.stepper { display: grid; grid-template-columns: 44px 1fr 44px; align-items: stretch; border: 1px solid var(--line-strong); background: var(--bone-dark); }
+.stepper:focus-within { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink) !important; }
+.stepper button { min-height: 60px; display: flex; align-items: center; justify-content: center; color: var(--ink-deep); }
 .stepper button { transition: background-color 100ms var(--ease-out); }
 .stepper button svg { transition: transform 120ms var(--ease-out); }
 .stepper button:active { background: var(--tint); }
 .stepper button:active svg { transform: scale(0.85); }
-.stepper input { text-align: center; min-height: 44px; font-family: var(--font-mono); font-size: 24px; font-weight: 700; border: 0; width: 100%; min-width: 0; outline: none; line-height: 1; }
+.stepper input { text-align: center; min-height: 40px; background: transparent; font-family: var(--font-mono); font-size: 24px; font-weight: 700; border: 0; width: 100%; min-width: 0; outline: none; line-height: 1; }
 .stepper .unit { font-family: var(--font-body); font-size: 11px; font-weight: 600; color: var(--muted); }
 
 /* ---------- data ---------- */
@@ -340,12 +343,12 @@ input[inputmode="decimal"], input[inputmode="numeric"], input[type="number"] { f
 @keyframes sheet-in { from { transform: translateY(100%); } to { transform: none; } }
 .sheet.full { max-height: 100dvh; height: 100dvh; padding-top: env(safe-area-inset-top); }
 .sheet-head { position: sticky; top: 0; z-index: 2; background: var(--page); margin-left: -16px; margin-right: -16px; padding-left: 16px !important; padding-right: 16px !important; display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
-.sheet-head h3 { font-family: var(--font-display); font-size: 24px; line-height: 1; letter-spacing: var(--display-ls); text-transform: uppercase; color: var(--ink); flex: 1; min-width: 0; overflow-wrap: normal; }
+.sheet-head h3 { font-family: var(--font-display); font-size: 24px; line-height: 1.15; letter-spacing: -0.015em; color: var(--fg); flex: 1; min-width: 0; overflow-wrap: normal; }
 @keyframes up { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* Toast: always mounted, toggled with transitions so a new message mid-exit retargets instead of restarting. */
-.toast { position: fixed; left: 0; right: 0; margin: 0 auto; top: calc(env(safe-area-inset-top) + 64px); width: max-content; text-align: center; z-index: 70; background: var(--fg); color: var(--page); font-family: var(--font-body); font-weight: 600; font-size: 14px; padding: 10px 16px; max-width: 90vw;
+.toast { position: fixed; left: 0; right: 0; margin: 0 auto; top: calc(env(safe-area-inset-top) + 12px); width: max-content; text-align: center; z-index: 70; background: var(--fg); color: var(--page); font-family: var(--font-body); font-weight: 500; font-size: 14px; padding: 10px 16px; max-width: 90vw;
   opacity: 0; transform: translateY(-8px) scale(0.97); pointer-events: none;
   transition: opacity 200ms var(--ease-out), transform 300ms var(--ease-out); }
 .toast[data-open="true"] { opacity: 1; transform: none; }
@@ -479,10 +482,11 @@ button.rr:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 /* Track is a step darker than whatever surface it sits on (bone or darker-bone card). */
 .rr-track { stroke: color-mix(in srgb, var(--fg) 12%, transparent); }
 .rr-tick { stroke: var(--line-strong); stroke-width: 1.4; }
-.rr-center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--fg); letter-spacing: var(--display-ls); }
+.rr-center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--ink-deep); letter-spacing: -0.03em; }
 .rr-pct { font-size: 0.5em; margin-left: 1px; align-self: center; letter-spacing: 0; }
 .rr-under { display: flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1.15; }
-.rr-label, .rr-tag { font-family: var(--font-body); font-weight: 600; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--fg); }
+.rr-label, .rr-tag { display: inline-block; font-family: var(--font-body); font-weight: 600; font-size: 12px; letter-spacing: 0; text-transform: lowercase; color: var(--fg); }
+.rr-label::first-letter, .rr-tag::first-letter { text-transform: uppercase; }
 .rr-tag { color: var(--muted); }
 .rr-note { font-family: var(--font-body); font-size: 11px; color: var(--muted); }
 /* Sweep in once, from empty to the element's own dash length. */
@@ -538,7 +542,7 @@ button.rr:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .subtabs { padding-top: 4px; padding-bottom: 14px; }
 .subtabs button[aria-pressed="true"] { box-shadow: var(--shadow-sm); }
 
-.chip { border-radius: 8px; }
+.chip { border-radius: 999px; }
 .bar, .bar > i { border-radius: 999px; }
 .streak i { border-radius: 4px; }
 .sheet-grab { border-radius: 999px; }
@@ -549,7 +553,8 @@ button.rr:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 /* ---------- floating layers ---------- */
 .sheet { border-radius: var(--r-sheet) var(--r-sheet) 0 0; border-top: 0; box-shadow: var(--shadow-2); }
 .sheet.full { border-radius: 0; }
-.toast, .term-pop { border-radius: 14px; box-shadow: var(--shadow-2); }
+.toast { border-radius: 999px; box-shadow: var(--shadow-2); }
+.term-pop { border-radius: 14px; box-shadow: var(--shadow-2); }
 .tour-card { border-radius: var(--r-outer); }
 .tour-hole { border-radius: var(--r-ctl); }
 
@@ -567,13 +572,119 @@ button.rr:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
   border: 1px solid var(--line); border-radius: var(--r-outer); box-shadow: var(--shadow-2); }
 
 /* ---------- type depth: titles and hero numbers only, body text stays crisp ---------- */
-.display, .pagehead h1, .topbar h1, .section-title h2, .sheet-head h3, .num-big, .big-num, .stat .v, .rr-center { text-shadow: var(--text-depth); }
+/* Titles and numbers stay flat: no text shadows. */
 
 /* Today: check-in takeover and the readiness hero */
-.checkin-title { font-family: var(--font-display); font-size: clamp(26px, 8vw, 34px); line-height: 1; letter-spacing: var(--display-ls); text-transform: uppercase; color: var(--ink); text-shadow: var(--text-depth); }
+.checkin-title { font-family: var(--font-display); font-size: 24px; line-height: 1.15; letter-spacing: -0.015em; color: var(--fg); }
 .checkin-page { padding: 18px 16px 14px; animation: today-in var(--dur-sheet, 420ms) var(--ease-out, ease-out) both; }
-.readiness-hero { padding: 24px 16px 12px; animation: today-in var(--dur-sheet, 420ms) var(--ease-out, ease-out) both; }
-.readiness-hero .rr-label, .readiness-hero .rr-tag { font-size: 20px; }
+.readiness-hero { padding: 24px 16px 8px; animation: today-in var(--dur-sheet, 420ms) var(--ease-out, ease-out) both; }
+.readiness-hero .rr-label { font-size: 20px; letter-spacing: -0.01em; }
+.readiness-hero .rr-tag { font-size: 14px; color: var(--muted); }
 .readiness-hero .rr { gap: 14px; }
 @keyframes today-in { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .checkin-page, .readiness-hero { animation: none; } }
+
+/* =====================================================================
+   Clean redesign (see mockup-clean/): Clean spacing and type, Apple-style chrome.
+   ===================================================================== */
+
+/* Secondary buttons: neutral, with a fine line. Primary stays pink; ghost is pink text. */
+.btn { border-color: var(--line-strong); }
+.btn-primary { border-color: var(--ink); }
+.btn-ghost { border-color: transparent; }
+.icon-btn { border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); }
+.card .icon-btn { border-radius: 999px; }
+.btn-lg, .card .btn-lg { border-radius: 16px; }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { background: color-mix(in srgb, var(--fg) 6%, var(--bone-dark)); }
+  .btn-primary:hover { background: color-mix(in srgb, var(--ink) 92%, var(--fg)); }
+  .btn-ghost:hover { background: var(--tint); }
+  .icon-btn:hover { background: color-mix(in srgb, var(--fg) 6%, var(--bone-dark)); }
+}
+.stepper { border-radius: 16px; }
+.card .stepper { border-radius: 16px; }
+
+/* Glass tab bar: frosted bone that content scrolls under, icon over label, a sliding pink pill. */
+.tabbar {
+  background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+  border: 0; border-radius: 24px; box-shadow: inset 0 1px 0 var(--glass-edge), 0 0 0 1px var(--line), var(--shadow-2);
+  bottom: calc(12px + env(safe-area-inset-bottom));
+}
+.tabbar button { flex-direction: column; gap: 2px; border-radius: 18px; font-size: 11px; font-weight: 600; color: var(--muted); }
+.tabbar button > span { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.tabbar button[aria-current="page"] { color: var(--ink-deep); }
+.tab-ind { border-radius: 18px; background: var(--tint); transition: transform 380ms var(--ease-drawer), opacity 160ms var(--ease-out); }
+.screen { padding-bottom: calc(var(--tab-h) + 64px + env(safe-area-inset-bottom)); }
+.rest-bar { bottom: calc(var(--tab-h) + 24px + env(safe-area-inset-bottom)); border-radius: 20px; background: var(--fg); color: var(--page); border: 0; }
+.rest-bar .btn { background: transparent; border-color: transparent; box-shadow: none; color: var(--page); }
+.rest-bar .muted, .rest-bar .faint { color: color-mix(in srgb, var(--page) 70%, transparent); }
+
+/* Large titles (Apple): no rule under the header; the title folds into a compact glass bar on scroll. */
+.pagehead { border-bottom: 0; padding: calc(24px + env(safe-area-inset-top)) 16px 8px; margin-bottom: 16px; background: transparent; }
+.pagehead .eyebrow { font-size: 14px; font-weight: 500; color: var(--muted); }
+.navbar {
+  position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; z-index: 28;
+  height: calc(52px + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top);
+  display: flex; align-items: center; justify-content: center; pointer-events: none;
+  background: var(--glass); -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%);
+  opacity: 0;
+}
+/* Scroll-edge fade instead of a hard divider. */
+.navbar::after { content: ""; position: absolute; left: 0; right: 0; bottom: -12px; height: 12px; background: linear-gradient(var(--glass), transparent); }
+.navbar span { font-family: var(--font-display); font-weight: 700; font-size: 17px; letter-spacing: -0.01em; transform: translateY(var(--nb-y, 6px)); }
+.view-banner + .navbar { top: 44px; }
+
+/* Segmented sub-tabs with a sliding thumb (replaces the pill row for 2–4 sections). */
+.seg-track { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 0 16px 16px; padding: 4px; border-radius: 14px;
+  background: color-mix(in srgb, var(--fg) 8%, var(--bone-dark)); }
+.seg-track button { position: relative; z-index: 1; min-height: 40px; border-radius: 10px; font-size: 14px; font-weight: 500; color: var(--muted); transition: color 160ms var(--ease-out); white-space: nowrap; padding: 0 4px; }
+.seg-track button::after { content: ""; position: absolute; inset: -2px 0; }
+.seg-track button[aria-selected="true"] { color: var(--fg); font-weight: 600; }
+.seg-track .thumb { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 4px; border-radius: 10px; background: var(--page);
+  box-shadow: 0 1px 2px rgba(60,45,30,.12), 0 2px 8px rgba(60,45,30,.08);
+  width: calc((100% - 8px) / var(--n)); transform: translateX(calc(100% * var(--i, 0))); transition: transform 300ms var(--ease-out); }
+
+/* 1–5 scales (check-in): separate tiles instead of one segmented track. */
+.seg.seg-num { background: transparent; border: 0; padding: 0; gap: 6px; box-shadow: none; }
+.seg.seg-num button { min-height: 48px; border-radius: 12px; background: var(--page); box-shadow: inset 0 0 0 1px var(--line); font-family: var(--font-mono); font-weight: 700; font-variant-numeric: tabular-nums;
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), transform var(--dur-press) var(--ease-out); }
+.seg.seg-num button:active { transform: scale(0.94); }
+.seg.seg-num button[aria-pressed="true"] { background: var(--ink); color: var(--page); box-shadow: none; }
+/* Two-option toggles (Front/Back, Yes/No): a quiet track with a raised selected half. */
+.seg:not(.seg-num) { background: color-mix(in srgb, var(--fg) 8%, var(--bone-dark)); border: 0; }
+.seg:not(.seg-num) button[aria-pressed="true"] { background: var(--page); color: var(--fg); box-shadow: 0 1px 2px rgba(60,45,30,.12), 0 2px 8px rgba(60,45,30,.08); }
+.seg:not(.seg-num) button { color: var(--muted); }
+.seg:not(.seg-num) button[aria-pressed="true"] svg { color: inherit; }
+
+/* Today: greeting before the check-in. */
+.hello { display: flex; flex-direction: column; justify-content: center; gap: 32px; min-height: calc(100dvh - 320px); padding: 32px 4px; }
+.hello-title { font-family: var(--font-display); font-weight: 700; font-size: 32px; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; color: var(--fg); }
+.hello-title span { color: var(--ink-deep); }
+.checkin-page { padding: 16px; }
+
+/* Alerts: an icon-led row with the pink edge. */
+.warn > .inner { padding: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .seg-track .thumb { transition: none; }
+  .seg.seg-num button:active { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .tabbar, .navbar { background: var(--page); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  .card, .card-flat { box-shadow: inset 0 0 0 1px var(--line-strong); }
+}
+
+/* Sheets: the spring in ui.tsx drives transform and scrim, so CSS transitions are off. */
+.overlay.js, .sheet.js { transition: none; }
+.overlay.js { background: rgba(17,17,17,0); }
+.sheet.js { will-change: transform; }
+.sheet:focus { outline: none; }
+.sheet-head { border-bottom: 0; padding-top: 22px !important; padding-bottom: 8px; margin-bottom: 8px; }
+.sheet.full .sheet-head { padding-top: 12px !important; }
+.sheet-grab { position: absolute; top: 8px; left: 50%; width: 36px; height: 5px; margin: 0 0 0 -18px; }
+.sheet-head.dragging, .sheet.dragging .sheet-head { cursor: grabbing; }
+
+/* Avatars: round, neutral (the header "Me" button and people in the feed). */
+.avatar { border-radius: 999px; border: 0; background: color-mix(in srgb, var(--fg) 8%, var(--bone-dark)); color: var(--fg); box-shadow: inset 0 0 0 1px var(--line); }

@@ -48,6 +48,7 @@ export default function Today() {
   const [showList, setShowList] = useState(false);
   const [startOpen, setStartOpen] = useState(false);
   const [actOpen, setActOpen] = useState(false);
+  const [startedCheckin, setStartedCheckin] = useState(false);
   const [editAct, setEditAct] = useState<Activity | null>(null);
   const u = profile.units;
   const r = t.readiness;
@@ -80,9 +81,10 @@ export default function Today() {
   // The dial takes most of the first screen: up to 280px, leaving room for the card padding on narrow phones.
   const dialSize = Math.max(200, Math.min(280, (typeof window === "undefined" ? 375 : window.innerWidth) - 110));
 
-  // Header date, e.g. "MON 30 NOV", from the same local date the check-in uses. Fixed English names so the format never varies by locale.
+  // Header date, e.g. "Mon 30 Nov", from the same local date the check-in uses. Fixed English names so the format never varies by locale.
   const d = parseKey(t.today);
-  const headerDate = `${["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"][d.getDay()]} ${d.getDate()} ${["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"][d.getMonth()]}`;
+  const headerDate = `${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getDay()]} ${d.getDate()} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getMonth()]}`;
+  const firstName = (profile.name ?? "").trim().split(/\s+/)[0];
 
   return (
     <div>
@@ -90,13 +92,19 @@ export default function Today() {
         right={<><InboxButton /><button className="btn btn-sm btn-outline" onClick={() => ui.open("coach")} data-testid="button-open-coach">Coach</button></>}
         sub={state.program ? <span className="muted" data-testid="text-phase">Week {t.phase.week}</span> : undefined} />
       <div className="screen">
-        {checkinFirst ? <CheckInPage /> : <>
+        {checkinFirst ? (startedCheckin ? <CheckInPage /> : (
+          // Landing: a greeting and one button. The check-in opens from here.
+          <section className="hello" data-testid="card-greeting">
+            <h2 className="hello-title" data-testid="text-greeting">{firstName ? <>Hi <span>{firstName}</span>.<br /></> : null}How are you feeling today?</h2>
+            <button className="btn btn-primary btn-lg btn-block" onClick={() => setStartedCheckin(true)} data-testid="button-start-checkin">Start check-in</button>
+          </section>
+        )) : <>
         <YearPlanNote />
 
         {/* 1. Readiness: the dial fills most of the first screen. Tap it for the breakdown. */}
         <section className="card readiness-hero" data-testid="card-readiness">
           <div className="flex justify-center">
-            <ReadinessRing value={t.checkin ? r.score : null} size={dialSize}
+            <ReadinessRing value={t.checkin ? r.score : null} size={dialSize} tag={false}
               lowConfidence={!skipped && r.score != null && r.confidence === "low"}
               onClick={t.checkin && r.score != null ? () => setWhy(!why) : undefined} expanded={why} />
           </div>
