@@ -37,7 +37,7 @@ describe("ReadinessRing arc", () => {
   it("arc length matches the score, in the band color", () => {
     const m = html(<ReadinessRing value={58} />);
     expect(m).toContain('stroke-dasharray="58 100"');
-    expect(m).toContain('stroke="#B8236A"');
+    expect(m).toContain('stroke="#E94191"');
   });
   it("clamps out-of-range values", () => {
     expect(html(<ReadinessRing value={-12} />)).toContain("0<span");

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useStore } from "./store";
 import {
   computeReadiness, trainingLoad, loadSessionsOf, dateKey, dayForDate, dayMuscles, deloadCheck, hrvBaseline, progressionLogs, muscleFatigue,
@@ -9,10 +9,25 @@ import {
 import type { AppState, ExerciseLog, Muscle, ProgramDay, ProgramExercise, SavedWorkout, Session, Units } from "./types";
 import { EX, isCompound, newId, fmtReps, isTimed } from "./exercises";
 
+/** Re-renders when the local date changes (past midnight, or on return to a backgrounded app), so "today" is never yesterday. */
+function useDateKey() {
+  const [key, setKey] = useState(dateKey);
+  useEffect(() => {
+    const check = () => setKey((k) => (k === dateKey() ? k : dateKey()));
+    const n = new Date();
+    const msToMidnight = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1).getTime() - n.getTime();
+    const id = setTimeout(check, msToMidnight + 1000);
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("focus", check);
+    return () => { clearTimeout(id); document.removeEventListener("visibilitychange", check); window.removeEventListener("focus", check); };
+  }, [key]);
+  return dateKey() === key ? key : dateKey();
+}
+
 export function useToday() {
   const { state, targets, profile } = useStore();
   setProteinTarget(targets.protein);
-  const today = dateKey();
+  const today = useDateKey();
   return useMemo(() => {
     const day = dayForDate(state.program, today, state.sessions);
     const checkin = state.checkins.find((c) => c.date === today);

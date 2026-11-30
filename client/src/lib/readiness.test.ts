@@ -50,8 +50,8 @@ describe("readinessBand", () => {
   });
   it("has the agreed labels, tags and colors", () => {
     expect(READINESS_BANDS.high).toMatchObject({ label: "HIGH", tag: "PUSH", color: "#E94191" });
-    expect(READINESS_BANDS.moderate).toMatchObject({ label: "MODERATE", tag: "HOLD", color: "#B8236A" });
-    expect(READINESS_BANDS.low).toMatchObject({ label: "LOW", tag: "EASE OFF", color: "#1A1A1A" });
+    expect(READINESS_BANDS.moderate).toMatchObject({ label: "MODERATE", tag: "HOLD", color: "#E94191" });
+    expect(READINESS_BANDS.low).toMatchObject({ label: "LOW", tag: "EASE OFF", color: "#E94191" });
   });
 });
 

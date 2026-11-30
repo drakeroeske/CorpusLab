@@ -61,7 +61,23 @@
   /* Legacy names: --font-sans is the text face (Space Grotesk), --font-mono the number face (Inter). */
   --font-sans: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --radius: 0px;
+  --radius: 12px;
+  /* Squircle radii. Nested corners follow inner = outer − padding (floored at 8px so they still read as rounded). */
+  --r-outer: 20px;              /* cards, alerts, tab bar */
+  --r-sheet: 28px;              /* bottom sheets */
+  --r-ctl: 12px;                /* buttons, inputs, chips on the page */
+  --r-card-inner: max(calc(var(--r-outer) - 18px), 8px); /* controls inside an 18px-padded .card */
+  --r-warn-inner: max(calc(var(--r-outer) - 14px), 8px); /* controls inside a .warn (14px padding) */
+  --tab-pad: 6px;
+  --r-tab-inner: calc(var(--r-outer) - var(--tab-pad)); /* active-tab pill: 20 − 6 = 14px */
+  --seg-pad: 3px;
+  --r-seg-inner: calc(var(--r-ctl) - var(--seg-pad));   /* segmented buttons: 12 − 3 = 9px */
+  /* Depth: warm-black (from the bone palette), two layers each: a tight contact shadow + a soft ambient one. */
+  --shadow-sm: 0 1px 1px rgba(60, 45, 30, .06), 0 2px 6px rgba(60, 45, 30, .06);
+  --shadow-1: 0 1px 2px rgba(60, 45, 30, .08), 0 8px 24px rgba(60, 45, 30, .08);
+  --shadow-2: 0 2px 6px rgba(60, 45, 30, .10), 0 16px 40px rgba(60, 45, 30, .16);
+  --shadow-ink: 0 1px 2px rgba(184, 35, 106, .25), 0 6px 16px rgba(233, 65, 145, .28);
+  --text-depth: 0 1px 1px rgba(60, 45, 30, .10), 0 3px 10px rgba(60, 45, 30, .14);
   --tab-h: 58px;
   /* Motion tokens (emil): one strong ease-out for UI, an iOS-like curve for sheets. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -77,7 +93,9 @@
 /* High-contrast ink (Profile → App → Ink): black text and lines, same pink and layout. */
 .ink-black, .ink-black .surface-riso { --ink: #111111; --ink-deep: #000000; }
 
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; border-radius: 0 !important; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+/* True squircle corners where supported (Chromium); Safari/iOS fall back to the same border-radius, rounded. */
+@supports (corner-shape: squircle) { * { corner-shape: squircle; } }
 html, body { background: var(--page); color: var(--fg); }
 body {
   font-family: var(--font-sans);
@@ -442,8 +460,80 @@ button.rr:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) { .rr-animate { animation: none; } }
 
 /* Toggle chips (custom exercise form, catalog filters): a picked chip fills with ink so the choice is obvious. */
-.chip-pick { min-height: 44px; padding: 0 14px; font-size: 13px; border-radius: 0; }
+.chip-pick { min-height: 44px; padding: 0 14px; font-size: 13px; border-radius: var(--r-ctl); }
 .chip-pick[aria-pressed="true"] { background: var(--ink); color: var(--page); border-color: var(--ink); }
 .chip-pick.alt[aria-pressed="true"] { background: var(--signal-soft); color: var(--ink); border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .chip-pick:disabled { opacity: .45; text-decoration: line-through; }
 .chip-pick.stab[aria-pressed="true"] { background: var(--page); color: var(--ink); border: 1.5px dashed var(--ink); }
+
+/* =====================================================================
+   Depth + squircles. Corners nest by inner = outer − padding (see the --r-* tokens);
+   the darker-bone boxes lift off the page with soft two-layer shadows.
+   ===================================================================== */
+
+/* ---------- surfaces ---------- */
+.card, .card-flat { border-radius: var(--r-outer); box-shadow: var(--shadow-1); }
+.pick.picked { box-shadow: inset 0 0 0 2px var(--ink), var(--shadow-1); }
+.ex-active-card { box-shadow: inset 0 0 0 1px var(--ink), var(--shadow-1); }
+/* Alert: the pink edge becomes an inset bar so it follows the rounded corner. */
+.warn { border-left: 0; padding-left: 4px; border-radius: var(--r-outer); box-shadow: inset 4px 0 0 var(--ink), var(--shadow-1); }
+.empty { border-radius: var(--r-outer); }
+.stat { border-radius: var(--r-card-inner); }
+.ex-active { border-radius: var(--r-card-inner); box-shadow: inset 4px 0 0 var(--ink), var(--shadow-sm); }
+.inbox-item { border-radius: var(--r-ctl); }
+.inbox-item.unread { box-shadow: inset 4px 0 0 var(--ink), var(--shadow-sm); }
+.avatar { border-radius: var(--r-ctl); }
+
+/* ---------- controls ---------- */
+.btn, .icon-btn, .input, .select, .textarea, .stepper, .subtabs button, .seg { border-radius: var(--r-ctl); }
+.card .btn, .card .icon-btn, .card .input, .card .select, .card .textarea, .card .stepper, .card .seg, .card .chip-pick { border-radius: var(--r-card-inner); }
+.warn .btn, .warn .icon-btn, .warn .input, .warn .stepper { border-radius: var(--r-warn-inner); }
+.btn, .icon-btn { transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-press) var(--ease-out), box-shadow var(--dur-press) var(--ease-out); }
+/* The one main action per screen glows in its own pink; pressing flattens it a little. */
+.btn-primary { box-shadow: var(--shadow-ink); }
+.btn-primary:active { box-shadow: 0 1px 2px rgba(184, 35, 106, .3); }
+.btn-primary:disabled { box-shadow: none; }
+/* Darker-bone boxes on the page get a light lift; inside a card they're lighter than it, so they stay flat. */
+.input, .select, .textarea, .stepper, .btn-social { box-shadow: var(--shadow-sm); }
+.card .input, .card .select, .card .textarea, .card .stepper, .warn .input, .warn .stepper { box-shadow: none; }
+.input:focus, .select:focus, .textarea:focus { box-shadow: inset 0 0 0 1px var(--ink), var(--shadow-sm); }
+.stepper { overflow: hidden; }
+
+/* Segmented control: a padded track, so its buttons nest at 12 − 3 = 9px. */
+.seg { padding: var(--seg-pad); gap: var(--seg-pad); }
+.seg button { border-left: 0; border-radius: var(--r-seg-inner); }
+.seg button[aria-pressed="true"] { box-shadow: var(--shadow-sm); }
+/* Sub-tabs scroll sideways, which clips vertically too: a little room so their shadows show. */
+.subtabs { padding-top: 4px; padding-bottom: 14px; }
+.subtabs button[aria-pressed="true"] { box-shadow: var(--shadow-sm); }
+
+.chip { border-radius: 8px; }
+.bar, .bar > i { border-radius: 999px; }
+.streak i { border-radius: 4px; }
+.sheet-grab { border-radius: 999px; }
+/* Switch: 26px track → 13px radius; 16px knob inset 4px → 13 − 4 = 9px. */
+.toggle { border-radius: 13px; }
+.toggle::after { border-radius: 9px; }
+
+/* ---------- floating layers ---------- */
+.sheet { border-radius: var(--r-sheet) var(--r-sheet) 0 0; border-top: 0; box-shadow: var(--shadow-2); }
+.sheet.full { border-radius: 0; }
+.toast, .term-pop { border-radius: 14px; box-shadow: var(--shadow-2); }
+.tour-card { border-radius: var(--r-outer); }
+.tour-hole { border-radius: var(--r-ctl); }
+
+/* Tab bar: a floating squircle pill; the active tab is a pink-tinted pill inside it (20 − 6 = 14px). */
+.tabbar {
+  bottom: calc(10px + env(safe-area-inset-bottom)); width: calc(100% - 24px); max-width: 456px;
+  height: var(--tab-h); padding: var(--tab-pad); border: 1px solid var(--line); border-radius: var(--r-outer);
+  box-shadow: var(--shadow-2);
+}
+.tab-ind { top: var(--tab-pad); left: var(--tab-pad); height: calc(100% - 2 * var(--tab-pad)); border-radius: var(--r-tab-inner);
+  background: color-mix(in srgb, var(--ink) 14%, transparent); }
+.screen { padding-bottom: calc(var(--tab-h) + 56px + env(safe-area-inset-bottom)); }
+/* Rest timer floats just above the tab bar, same shape: 20px outer, 8px padding → 12px buttons. */
+.rest-bar { bottom: calc(var(--tab-h) + 18px + env(safe-area-inset-bottom)); width: calc(100% - 24px); max-width: 456px;
+  border: 1px solid var(--line); border-radius: var(--r-outer); box-shadow: var(--shadow-2); }
+
+/* ---------- type depth: titles and hero numbers only, body text stays crisp ---------- */
+.display, .pagehead h1, .topbar h1, .section-title h2, .sheet-head h3, .num-big, .big-num, .stat .v, .rr-center { text-shadow: var(--text-depth); }

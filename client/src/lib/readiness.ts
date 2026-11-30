@@ -17,8 +17,8 @@ export interface BandInfo {
 /** Same cutoffs the logger uses (readinessEffect), so the ring and the weights always agree. */
 export const READINESS_BANDS: Record<ReadinessBand, BandInfo> = {
   high: { label: "HIGH", tag: "PUSH", color: "#E94191", min: 75 },
-  moderate: { label: "MODERATE", tag: "HOLD", color: "#B8236A", min: 50 },
-  low: { label: "LOW", tag: "EASE OFF", color: "#1A1A1A", min: 0 },
+  moderate: { label: "MODERATE", tag: "HOLD", color: "#E94191", min: 50 },
+  low: { label: "LOW", tag: "EASE OFF", color: "#E94191", min: 0 },
 };
 
 /** Clamp to a whole number 0–100. null, undefined, NaN and ±Infinity mean "no score". */
