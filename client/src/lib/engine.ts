@@ -208,9 +208,15 @@ export function hrvBaseline(checkins: CheckIn[], date: string): number | null {
   return vals.length >= 3 ? mean(vals) : null;
 }
 
+/** Readiness assumed when the user skips the day's check-in. */
+export const SKIP_READINESS = 70;
+/** A check-in that records only that it was skipped. Every input stays empty, so trends and baselines ignore the day. */
+export const skippedCheckIn = (date: string): CheckIn => ({ date, skipped: true, soreness: {} });
+
 export function computeReadiness(ci: CheckIn | undefined, baseline: number | null, targetMuscles: Muscle[], load: number | null = null): ReadinessResult {
   const empty: ReadinessResult = { score: null, confidence: "low", inputs: 0, parts: [], reason: "No check-in yet today — log sleep and energy to get a readiness score.", effect: "normal", hrvDelta: null };
   if (!ci) return empty;
+  if (ci.skipped) return { score: SKIP_READINESS, confidence: "low", inputs: 0, parts: [], reason: `Check-in skipped, so readiness is assumed to be ${SKIP_READINESS}. Weights hold at last time's. Edit the check-in for a real score.`, effect: readinessEffect(SKIP_READINESS), hrvDelta: null };
   const raw: Record<keyof typeof BASE_WEIGHTS, number | null> = {
     sleepH: ci.sleepH != null ? clamp((ci.sleepH - 4) / 4, 0, 1) : null,
     sleepQ: ci.sleepQ != null ? clamp((ci.sleepQ - 1) / 4, 0, 1) : null,

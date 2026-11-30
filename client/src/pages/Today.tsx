@@ -18,6 +18,7 @@ import { Info, Term } from "@/components/Term";
 import { InboxButton } from "@/components/Inbox";
 import type { Activity, Meal } from "@/lib/types";
 import { ActivityRow, ActivitySheet } from "@/components/Activity";
+import { CheckInPage } from "@/pages/CheckIn";
 
 export function readinessColor(score: number | null) {
   if (score == null) return "var(--muted)";
@@ -70,9 +71,14 @@ export default function Today() {
     ui.setTab("train");
   };
 
-  // One main action at a time: check in first (unless a workout is already running), then the workout takes over.
+  // One main action at a time: the check-in fills the tab until it's saved or skipped (unless a workout is already running).
+  // After that, the readiness dial leads with the workout button right under it.
   const checkinFirst = !t.checkin && !state.activeSession;
-  const workoutBtn = checkinFirst ? "btn-outline" : "btn-primary";
+  const skipped = !!t.checkin?.skipped;
+  const heroStart = !!state.activeSession || (!!day && day.exercises.length > 0 && !t.doneToday);
+  const workoutBtn = heroStart ? "btn-outline" : "btn-primary";
+  // The dial takes most of the first screen: up to 280px, leaving room for the card padding on narrow phones.
+  const dialSize = Math.max(200, Math.min(280, (typeof window === "undefined" ? 375 : window.innerWidth) - 110));
 
   // Header date, e.g. "MON 30 NOV", from the same local date the check-in uses. Fixed English names so the format never varies by locale.
   const d = parseKey(t.today);
@@ -84,38 +90,35 @@ export default function Today() {
         right={<><InboxButton /><button className="btn btn-sm btn-outline" onClick={() => ui.open("coach")} data-testid="button-open-coach">Coach</button></>}
         sub={state.program ? <span className="muted" data-testid="text-phase">Week {t.phase.week}</span> : undefined} />
       <div className="screen">
+        {checkinFirst ? <CheckInPage /> : <>
         <YearPlanNote />
 
-        {/* 1. Readiness: the ring is empty until today's check-in, then shows the score. Tap it for the breakdown. */}
-        <section className="card" data-testid="card-readiness">
-          <div className="flex items-center gap-4">
-            <ReadinessRing value={t.checkin ? r.score : null} size={112}
-              lowConfidence={r.score != null && r.confidence === "low"}
+        {/* 1. Readiness: the dial fills most of the first screen. Tap it for the breakdown. */}
+        <section className="card readiness-hero" data-testid="card-readiness">
+          <div className="flex justify-center">
+            <ReadinessRing value={t.checkin ? r.score : null} size={dialSize}
+              lowConfidence={!skipped && r.score != null && r.confidence === "low"}
               onClick={t.checkin && r.score != null ? () => setWhy(!why) : undefined} expanded={why} />
-            <div className="min0 flex-1">
-              <div className="label flex items-center"><Term k="readiness" /></div>
-              <div className="font-bold text-[16px] leading-snug mt-0.5" data-testid="text-effect">
-                {!t.checkin ? "How are you today?" : r.score == null ? "Not enough check-in data" : EFFECT_HEADLINE[r.effect]}
-              </div>
-              {!t.checkin && <p className="text-sm muted mt-1">Sleep, energy and soreness. Takes 20 seconds and sets today's weights.</p>}
+          </div>
+          <div className="text-center mt-4">
+            <div className="label flex items-center justify-center"><Term k="readiness" /></div>
+            <div className="font-bold text-[18px] leading-snug mt-0.5" data-testid="text-effect">
+              {!t.checkin ? "No check-in yet today" : skipped ? "Skipped · holding weights" : r.score == null ? "Not enough check-in data" : EFFECT_HEADLINE[r.effect]}
             </div>
           </div>
-          {!t.checkin ? (
-            <button className={`btn ${checkinFirst ? "btn-primary" : "btn-outline"} btn-block mt-4`} onClick={() => ui.open("checkin")} data-testid="button-open-checkin">Check in</button>
-          ) : (
-            <div className="flex gap-2 mt-3">
-              {r.score != null && (
-                <button className="btn btn-sm btn-ghost" style={{ paddingLeft: 0 }} onClick={() => setWhy(!why)} aria-expanded={why} data-testid="button-toggle-breakdown">
-                  {why ? <ChevronDown size={16} /> : <ChevronRight size={16} />} Why?
-                </button>
-              )}
-              <div className="flex-1" />
-              <button className="btn btn-sm btn-ghost" onClick={() => ui.open("checkin")} data-testid="button-open-checkin">Edit check-in</button>
-            </div>
-          )}
+          <div className="flex gap-2 mt-3">
+            {t.checkin && r.score != null && (
+              <button className="btn btn-sm btn-ghost" style={{ paddingLeft: 0 }} onClick={() => setWhy(!why)} aria-expanded={why} data-testid="button-toggle-breakdown">
+                {why ? <ChevronDown size={16} /> : <ChevronRight size={16} />} Why?
+              </button>
+            )}
+            <div className="flex-1" />
+            <button className="btn btn-sm btn-ghost" onClick={() => ui.open("checkin")} data-testid="button-open-checkin">{!t.checkin || skipped ? "Check in now" : "Edit check-in"}</button>
+          </div>
           {why && t.checkin && r.score != null && (
             <div className="mt-2 pt-3" style={{ borderTop: "1px solid var(--line)" }} data-testid="panel-readiness-why">
               <p className="text-sm leading-snug" data-testid="text-readiness-reason">{r.reason}</p>
+              {r.parts.length > 0 && <>
               <div className="flex items-center gap-1 mt-2"><Tag testId="text-confidence">Confidence: {r.confidence}</Tag><Info k="confidence" /></div>
               <div className="mt-3 stack" style={{ gap: 8 }}>
                 {r.parts.map((p) => (
@@ -127,9 +130,23 @@ export default function Today() {
                 ))}
                 <p className="text-xs faint">Based on {r.parts.filter((p) => p.present).length} of {r.parts.length} inputs.{r.parts.some((p) => !p.present) ? " Missing ones are left out and the rest weighted up." : ""}</p>
               </div>
+              </>}
             </div>
           )}
         </section>
+
+        {/* The day's main action, right under the dial. */}
+        {heroStart && day && (
+          <div className="stack" style={{ gap: 4 }}>
+            <button className="btn btn-primary btn-lg btn-block" onClick={start} data-testid="button-start-workout">
+              {state.activeSession ? "Resume workout" : `Start workout: ${day.name}`}
+            </button>
+            {!state.activeSession && <button className="btn btn-sm btn-ghost btn-block" onClick={() => setStartOpen(true)} data-testid="button-start-different-today">Start a different workout</button>}
+          </div>
+        )}
+        {heroStart && !day && state.activeSession && (
+          <button className="btn btn-primary btn-lg btn-block" onClick={start} data-testid="button-start-workout">Resume workout</button>
+        )}
 
         {/* 2. Alerts, only when they apply. */}
         {(t.deload.recommend && !t.inDeload) && (
@@ -210,15 +227,13 @@ export default function Today() {
                 </tbody>
               </table>
             )}
-            <button className={`btn ${workoutBtn} btn-lg btn-block mt-3`} onClick={start} data-testid="button-start-workout">{state.activeSession ? "Resume workout" : "Start workout"}</button>
-            {!state.activeSession && <button className="btn btn-sm btn-ghost btn-block mt-1" onClick={() => setStartOpen(true)} data-testid="button-start-different-today">Start a different workout</button>}
           </section>
         ) : (
           <section className="card" data-testid="card-rest-day">
             <div className="font-bold text-[17px]">Rest day</div>
             <p className="text-sm muted mt-1">Fatigue is clearing. Hitting your protein and sleep is today's training.</p>
             {nextUp && <p className="text-sm mt-1" data-testid="text-next-up">Next up: <b>{nextUp.day.name}</b> {nextUp.inDays === 1 ? "tomorrow" : `in ${nextUp.inDays} days`}</p>}
-            <button className="btn btn-outline btn-block mt-3" onClick={() => (state.activeSession ? start() : setStartOpen(true))} data-testid="button-train-anyway">{state.activeSession ? "Resume workout" : "Train anyway"}</button>
+            {!state.activeSession && <button className="btn btn-outline btn-block mt-3" onClick={() => setStartOpen(true)} data-testid="button-train-anyway">Train anyway</button>}
           </section>
         )}
         {todayActs.map((a) => <ActivityRow key={a.id} a={a} showDate={false} onOpen={() => setEditAct(a)} />)}
@@ -252,6 +267,7 @@ export default function Today() {
 
         {/* Setup nudges: at most one, at the bottom so they never push the day down. */}
         <div className="mt-6">{notifNudge ? <NotifNudge onOpenSettings={() => ui.setTab("profile")} /> : <InstallBanner />}</div>
+        </>}
       </div>
     </div>
   );

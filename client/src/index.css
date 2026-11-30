@@ -537,3 +537,12 @@ button.rr:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 
 /* ---------- type depth: titles and hero numbers only, body text stays crisp ---------- */
 .display, .pagehead h1, .topbar h1, .section-title h2, .sheet-head h3, .num-big, .big-num, .stat .v, .rr-center { text-shadow: var(--text-depth); }
+
+/* Today: check-in takeover and the readiness hero */
+.checkin-title { font-family: var(--display); font-size: clamp(26px, 8vw, 34px); line-height: 1; letter-spacing: var(--display-ls); text-transform: uppercase; color: var(--ink); text-shadow: var(--text-depth); }
+.checkin-page { padding: 18px 16px 14px; animation: today-in var(--dur-sheet, 420ms) var(--ease-out, ease-out) both; }
+.readiness-hero { padding: 24px 16px 12px; animation: today-in var(--dur-sheet, 420ms) var(--ease-out, ease-out) both; }
+.readiness-hero .rr-label, .readiness-hero .rr-tag { font-size: 20px; }
+.readiness-hero .rr { gap: 14px; }
+@keyframes today-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .checkin-page, .readiness-hero { animation: none; } }
