@@ -102,9 +102,9 @@ export function Ring({ value, max, size = 92, stroke = 7, color = "currentColor"
   );
 }
 
-export function Bar({ pct, color, over }: { pct: number; color?: string; over?: boolean }) {
+export function Bar({ pct, color, over, tone }: { pct: number; color?: string; over?: boolean; tone?: "low" | "high" }) {
   void color;
-  return <div className={`bar ${over || pct > 110 ? "over" : ""}`}><i style={{ width: `${Math.max(0, Math.min(100, pct))}%` }} /></div>;
+  return <div className={`bar ${tone ? `vol-${tone}` : over || pct > 110 ? "over" : ""}`}><i style={{ width: `${Math.max(0, Math.min(100, pct))}%` }} /></div>;
 }
 
 export function Toast({ msg }: { msg: string | null }) {

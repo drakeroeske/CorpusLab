@@ -224,6 +224,10 @@ input[inputmode="decimal"], input[inputmode="numeric"], input[type="number"] { f
 .bar { height: 8px; background: var(--tint); overflow: hidden; position: relative; }
 .bar > i { position: absolute; inset: 0 auto 0 0; background: var(--ink); }
 .bar.over > i { background-image: repeating-linear-gradient(45deg, var(--ink) 0 1px, var(--page) 1px 4px); }
+/* Volume status in one ink: under target = light, on target = solid, over = black. */
+.bar.vol-low > i { background: color-mix(in srgb, var(--ink) 38%, transparent); }
+.bar.vol-high > i { background: var(--fg); }
+.vol-key { display: inline-block; width: 14px; height: 8px; vertical-align: middle; margin-right: 4px; }
 
 .tick-grid { background-image: linear-gradient(var(--tint) 1px, transparent 1px), linear-gradient(90deg, var(--tint) 1px, transparent 1px); background-size: 16px 16px; background-position: -1px -1px; }
 
