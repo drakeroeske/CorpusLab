@@ -52,8 +52,8 @@ The score is 0–100 and comes from the engine (`computeReadiness`). The compone
 | Score | Label | Tag | Arc color |
 |---|---|---|---|
 | 75–100 | HIGH | [PUSH] | Pink #E94191 |
-| 50–74 | MODERATE | [HOLD] | Deep pink #B8236A |
-| 0–49 | LOW | [EASE OFF] | Logo black #1A1A1A |
+| 50–74 | MODERATE | [HOLD] | Brand pink #E94191 |
+| 0–49 | LOW | [EASE OFF] | Brand pink #E94191 |
 
 - EASE OFF means targets −10% and effort capped at 3 RIR. This is what the app already does, not a full deload.
 
