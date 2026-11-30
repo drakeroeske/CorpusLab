@@ -25,6 +25,7 @@ export function ProgramLibrary({ onImport, onUsed }: { onImport: () => void; onU
   const [editing, setEditing] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [when, setWhen] = useState<"now" | "later">("now");
+  const [blankName, setBlankName] = useState("New program");
   /** Switch programs, keeping the outgoing one in My programs so nothing is lost. */
   const useProgram = (next: Program, name: string) => {
     const outgoing = state.program?.name;
@@ -75,9 +76,13 @@ export function ProgramLibrary({ onImport, onUsed }: { onImport: () => void; onU
         <Sheet title="New program" onClose={() => setCreating(false)} testId="sheet-new-saved-program">
           <Seg value={when} onChange={(v) => setWhen(v)} options={[{ v: "now", l: "Start it now" }, { v: "later", l: "Save for later" }]} testId="seg-new-program-when" />
           <p className="text-xs muted mt-2 mb-3">{when === "now" ? `Replaces what you're running${state.program ? ` (${state.program.name} stays in My programs)` : ""}.` : "Goes to My programs without touching what you're running. Schedule it in your Year plan, or tap Use when you're ready."}</p>
-          <button className="btn btn-outline btn-block" onClick={() => { const name = window.prompt("Name it", "New program")?.trim(); if (name) createFor({ name, startDate: dateKey(), days: [{ id: newId("day"), name: "Day 1", weekdays: [1], exercises: [] }] }); }} data-testid="button-new-blank">Start blank</button>
-          {state.program && <button className="btn btn-outline btn-block mt-2" onClick={() => createFor({ ...state.program!, name: `${state.program!.name} v2` })} data-testid="button-new-from-current">Start from my current program</button>}
-          <div className="label mt-4 mb-2">Or a template</div>
+          <div className="label mb-2">Start blank</div>
+          <div className="flex gap-2">
+            <input className="input flex-1 min0" value={blankName} placeholder="Name it" onChange={(e) => setBlankName(e.target.value)} data-testid="input-new-blank-name" />
+            <button className="btn btn-outline" disabled={!blankName.trim()} onClick={() => createFor({ name: blankName.trim(), startDate: dateKey(), days: [{ id: newId("day"), name: "Day 1", weekdays: [1], exercises: [] }] })} data-testid="button-new-blank">Create</button>
+          </div>
+          <div className="label mt-4 mb-2">Or start from</div>
+          {state.program && <button className="card w-full text-left" onClick={() => createFor({ ...state.program!, name: `${state.program!.name} v2` })} data-testid="button-new-from-current"><div className="font-semibold">A copy of {state.program.name}</div><div className="text-xs muted mt-1">Your current days and exercises, to change from there</div></button>}
           {TEMPLATES.map((t) => (
             <button key={t.id} className="card w-full text-left" onClick={() => createFor(buildTemplate(t.id, state.profile?.units ?? "lb", state.profile?.experience ?? "intermediate", dateKey()))} data-testid={`button-new-template-${t.id}`}>
               <div className="flex justify-between"><span className="font-semibold">{t.name}</span><span className="chip">{t.desc}</span></div>
@@ -139,18 +144,29 @@ export function useProgramSharing() {
   return { doShare, busy, shareSheet };
 }
 
-/** Snapshot the running program into My programs under a name you pick. */
+/** Snapshot the running program into My programs under a name you pick. Returns the opener and its sheet. */
 export function useSaveCopy() {
   const { state, set } = useStore();
   const ui = useUI();
-  return () => {
-    if (!state.program) return;
-    const name = window.prompt("Name this program", state.program.name) ?? "";
-    if (!name.trim()) return;
-    const sp: SavedProgram = { id: newId("sp"), name: name.trim(), savedAt: Date.now(), source: "mine", program: { ...state.program, name: name.trim(), deloadUntil: null } };
+  const [name, setName] = useState<string | null>(null);
+  const save = () => {
+    const n = (name ?? "").trim();
+    if (!state.program || !n) return;
+    const sp: SavedProgram = { id: newId("sp"), name: n, savedAt: Date.now(), source: "mine", program: { ...state.program, name: n, deloadUntil: null } };
     set((s) => ({ ...s, savedPrograms: [sp, ...(s.savedPrograms ?? [])].slice(0, 30) }));
+    setName(null);
     ui.toast("Saved to My programs");
   };
+  const sheet = name != null && (
+    <Sheet title="Save a copy" onClose={() => setName(null)} testId="sheet-save-copy">
+      <p className="text-sm muted mb-3">A snapshot of your program as it is now goes to Library → My programs. Your running program is unchanged.</p>
+      <label className="field"><span className="label">Name</span>
+        <input className="input" autoFocus value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") save(); }} data-testid="input-save-copy-name" />
+      </label>
+      <button className="btn btn-primary btn-block mt-4" disabled={!name.trim()} onClick={save} data-testid="button-save-copy-confirm">Save copy</button>
+    </Sheet>
+  );
+  return { open: () => state.program && setName(`${state.program.name} (copy)`), sheet };
 }
 
 /** Coach-sent programs waiting for a decision. */

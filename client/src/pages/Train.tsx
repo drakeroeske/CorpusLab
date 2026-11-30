@@ -93,7 +93,7 @@ function ProgramTab() {
                 {(inDeload || block) && <div className="text-xs mt-1">{inDeload ? <span className="label orange">Deload until {fmtDate(program.deloadUntil!, { month: "short", day: "numeric" })}</span> : <span className="muted">{block!.name} · week {Math.floor(daysBetween(block!.start, today) / 7) + 1} of {block!.weeks}</span>}</div>}
               </div>
               <button className="icon-btn" aria-label="Share program" disabled={busy != null} onClick={() => doShare(program, program.name)} data-testid="button-share-current"><Share2 size={16} /></button>
-              <button className="icon-btn" aria-label="Save a copy" onClick={saveCopy} data-testid="button-save-copy"><CopyPlus size={16} /></button>
+              <button className="icon-btn" aria-label="Save a copy" onClick={saveCopy.open} data-testid="button-save-copy"><CopyPlus size={16} /></button>
               <button className="icon-btn" aria-label="Program settings" onClick={() => setSettingsOpen(true)} data-testid="button-program-settings"><Settings2 size={16} /></button>
             </div>
             <div className="grid grid-cols-2 gap-2 mt-3">
@@ -112,6 +112,7 @@ function ProgramTab() {
             </Sheet>
           )}
           {shareSheet}
+          {saveCopy.sheet}
         </>
       ))}
       {section === "library" && (
