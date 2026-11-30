@@ -47,7 +47,7 @@ export function Tip({ label, testId, popTestId, trigger, className = "term-i", c
         {trigger ?? <InfoIcon size={14} />}
       </button>
       {pos && createPortal(
-        <div role="tooltip" className="term-pop" style={{ top: pos.top, left: pos.left, transform: pos.up ? "translateY(-100%)" : undefined }} data-testid={popTestId}>
+        <div role="tooltip" className="term-pop" data-up={pos.up ? "true" : "false"} style={{ top: pos.top, left: pos.left, transform: pos.up ? "translateY(-100%)" : undefined }} data-testid={popTestId}>
           {children}
         </div>,
         document.body,

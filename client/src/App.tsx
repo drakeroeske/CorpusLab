@@ -102,6 +102,7 @@ function Shell() {
         {tab === "clients" && (isCoach ? <ClientsPage /> : <Today />)}
         {tab === "profile" && <ProfilePage />}
         <nav className={`tabbar ${tabs.length === 5 ? "tabs-5" : ""}`} aria-label="Main">
+          <i className="tab-ind" aria-hidden style={{ width: `${100 / tabs.length}%`, transform: `translateX(${Math.max(0, tabs.findIndex((x) => x.id === tab)) * 100}%)`, opacity: tabs.some((x) => x.id === tab) ? 1 : 0 }} />
           {tabs.map((x) => (
             <button key={x.id} aria-current={tab === x.id ? "page" : undefined} onClick={() => setTab(x.id)} data-testid={`tab-${x.id}`}>
               <span>{x.label}</span>
